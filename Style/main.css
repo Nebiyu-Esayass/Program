@@ -342,10 +342,24 @@ main {
 }
 /* > contact-play play */
 
-.play div:first-child {
+.play {
+  display: flex;
+  flex-flow: column nowrap;
+}
+
+.play > div:first-child {
   font-size: min(var(--medium), 3vh);
   color: rgb(255, 71, 132);
   padding-block-end: 10px;
+}
+
+/* .play div:last-child div {
+  display: flex;
+  justify-content: space-around;
+} */
+
+:is(svg, img) {
+  width: 25%;
 }
 
 /* > contact-play card-container */
