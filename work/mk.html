@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>የስራ ዕድል ማመልከቻ | Job Opportunity Application</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --blue: #1f75c9;
+      --light-blue: #2799df;
+      --ink: #111827;
+      --muted: #667085;
+      --line: #dce5ed;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #edf2f7;
+      font-family: "Noto Sans Ethiopic", "Segoe UI", Arial, sans-serif;
+    }
+    header {
+      background: linear-gradient(90deg, #0d3158, #176ebc 65%, #278fe1);
+      color: white;
+      box-shadow: 0 7px 18px rgba(13,49,88,.17);
+    }
+    .header-inner {
+      max-width: 760px;
+      height: 82px;
+      margin: auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .flag {
+      width: 44px;
+      height: 44px;
+      border: 2px solid rgba(255,255,255,.65);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      background: rgba(255,255,255,.12);
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 3px 0 0; font-size: 12px; opacity: .85; }
+    main {
+      max-width: 760px;
+      margin: 24px auto 38px;
+      padding: 0 16px;
+      display: grid;
+      gap: 20px;
+    }
+    .panel {
+      background: white;
+      border: 1px solid rgba(30,64,175,.08);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(31,78,121,.11);
+      overflow: hidden;
+    }
+    .intro { padding: 20px; }
+    .intro h2 { margin: 0 0 10px; font-size: 18px; }
+    .intro p { margin: 0; color: #475569; line-height: 1.8; font-size: 14px; }
+    .form-title {
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #176bc1, #2398df);
+      color: white;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    form { padding: 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .full { grid-column: 1 / -1; }
+    label, .fieldset-title {
+      display: block;
+      margin-bottom: 7px;
+      color: #202938;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    input, button { font: inherit; }
+    input[type="text"], input[type="tel"], input[type="date"] {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfdff;
+      color: var(--ink);
+      padding: 0 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #32a8e8;
+      box-shadow: 0 0 0 3px rgba(50,168,232,.13);
+    }
+    .radios { display: flex; gap: 12px; }
+    .radio {
+      min-width: 94px;
+      height: 42px;
+      border: 1px solid #dde5ec;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+    }
+    .upload {
+      min-height: 112px;
+      border: 1.5px dashed #9fc8e5;
+      border-radius: 10px;
+      background: #f7fbfe;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload input { display: none; }
+    .upload small { display: block; color: var(--muted); margin-top: 5px; }
+    .submit {
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #176bc1, #2398df);
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #ecfdf3;
+      color: #166534;
+      text-align: center;
+      font-weight: 700;
+    }
+    .status.error {
+      background: #fff1f2;
+      color: #9f1239;
+    }
+    .legal {
+      text-align: center;
+      padding: 4px 16px;
+    }
+    .legal a {
+      color: #2174c9;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .legal p { color: var(--muted); font-size: 12px; }
+    @media (max-width: 620px) {
+      .header-inner { height: 76px; }
+      .brand h1 { font-size: 16px; }
+      .brand p { font-size: 10px; }
+      .flag { width: 40px; height: 40px; }
+      main { margin-top: 14px; padding: 0 10px; }
+      form { padding: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="flag" aria-hidden="true">🇨🇦</div>
+        <div>
+          <h1>የካናዳ የስራ ዕድል</h1>
+          <p>Canada Job Opportunity Program</p>
+        </div>
+      </div>
+      <div>የሥራና ክህሎት ሚኒስቴር</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel intro">
+      <h2>👋 እንኳን በደህና መጡ</h2>
+      <p>በቅድሚያ የማክበር ሰላምታችንን እያቀረብን የካናዳ መንግስት ባወጣው የስራ ዕድል መግለጫ መሰረት ብዛት ያለው የሰው ኃይል እንደሚያስፈልግ ያሳወቁ ሲሆን፣ በዚህ መሰረት የወጣውን የስራ ዕድል ተጠቃሚ ለመሆን ከዚህ በታች ያሉትን ጥያቄዎች በትክክል ሞልተው በመላክ ዕድሎን ይሞክሩ።</p>
+    </section>
+
+    <section class="panel">
+      <div class="form-title">📝 የማመልከቻ ፎርም</div>
+      <form id="application-form">
+        <p style="margin:0 0 16px;color:#667085;font-size:13px;line-height:1.6;">
+          ይህ ማመልከቻ ለማሳያ ነው። እርስዎ የሚሞሉት የግል መረጃ ቴሌግራም አይላክም። የሚላከው ስም-አልባ የማረጋገጫ ቁጥር ብቻ ነው።
+        </p>
+        <div class="form-grid">
+          <div class="full">
+            <label for="name">ሙሉ ስም *</label>
+            <input id="name" type="text" placeholder="ሙሉ ስምዎን ያስገቡ" required>
+          </div>
+          <div class="full">
+            <span class="fieldset-title">ፆታ *</span>
+            <div class="radios">
+              <label class="radio"><input type="radio" name="gender" required> ወንድ</label>
+              <label class="radio"><input type="radio" name="gender"> ሴት</label>
+            </div>
+          </div>
+          <div class="full">
+            <label for="birthday">የትዉልድ ቀን ወር ዓመት *</label>
+            <input id="birthday" type="date" required>
+          </div>
+          <div class="full">
+            <label for="birthplace">የትዉልድ ቦታ *</label>
+            <input id="birthplace" type="text" placeholder="የትውልድ ቦታዎን ያስገቡ" required>
+          </div>
+          <div>
+            <label for="region">ክልል *</label>
+            <input id="region" type="text" placeholder="ክልል" required>
+          </div>
+          <div>
+            <label for="zone">ዞን *</label>
+            <input id="zone" type="text" placeholder="ዞን" required>
+          </div>
+          <div class="full">
+            <label for="district">ወረዳ / ክፍለ ከተማ *</label>
+            <input id="district" type="text" placeholder="ወረዳ / ክፍለ ከተማ" required>
+          </div>
+          <div class="full">
+            <label for="house">የቤት ቁጥር</label>
+            <input id="house" type="text" placeholder="የቤት ቁጥር (አማራጭ)">
+          </div>
+          <div class="full">
+            <label for="phone">ስልክ ቁጥር *</label>
+            <input id="phone" type="tel" placeholder="09xxxxxxxx" required>
+          </div>
+          <div class="full">
+            <label for="identity">ፓስፖርት / ዲጅታል መታወቂያ *</label>
+            <input id="identity" type="text" placeholder="ፓስፖርት ወይም ዲጅታል መታወቂያ ቁጥር" required>
+          </div>
+          <div class="full">
+            <span class="fieldset-title">ጉርድ ፎቶ *</span>
+            <label class="upload" for="photo">
+              <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+              <span>
+                📷<br><strong id="upload-label">ፎቶ ይምረጡ ወይም ይጎትቱ</strong>
+                <small>JPG, PNG ወይም WEBP (ከፍተኛ 5MB)</small>
+              </span>
+            </label>
+          </div>
+          <div class="full">
+            <button class="submit" type="submit">ፎርሙን ይላኩ</button>
+            <div class="status" id="status" role="status">የናሙና ማመልከቻ — ምንም ውሂብ አልተላከም።</div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="legal">
+      <a href="#payment">📜 የህጋዊነት ማረጋገጫ እና የክፍያ ዝርዝር ይመልከቱ</a>
+      <p>© 2026 የሥራና ክህሎት ሚኒስቴር • ሁሉም መረጃዎች በደህንነት ይጠበቃሉ</p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#application-form");
+    const photo = document.querySelector("#photo");
+    const label = document.querySelector("#upload-label");
+    const status = document.querySelector("#status");
+
+    photo.addEventListener("change", () => {
+      label.textContent = photo.files.length ? photo.files[0].name : "ፎቶ ይምረጡ ወይም ይጎትቱ";
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector(".submit");
+      button.disabled = true;
+
+      try {
+        const response = await fetch("./telegram-submit.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            receipt: crypto.randomUUID(),
+            submittedAt: new Date().toISOString()
+          })
+        });
+        const result = await response.json();
+
+        status.classList.toggle("error", !response.ok);
+        status.textContent = response.ok
+          ? `የማረጋገጫ ቁጥር: ${result.receipt}`
+          : (result.message || "የማረጋገጫ ማስታወቂያ አልተላከም።");
+      } catch {
+        status.classList.add("error");
+        status.textContent = "የማረጋገጫ ማስታወቂያ አልተላከም።";
+      }
+
+      status.style.display = "block";
+      status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      button.disabled = false;
+    });
+  </script>
+</body>
+</html>
