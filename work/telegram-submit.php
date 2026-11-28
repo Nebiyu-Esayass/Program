@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 header("Content-Type: application/json");
+header("Cache-Control: no-store");
+header("X-Content-Type-Options: nosniff");
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
@@ -13,7 +15,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $token = getenv("TELEGRAM_BOT_TOKEN");
 $chatId = getenv("TELEGRAM_CHAT_ID") ?: "8377236518";
 
-if (!$token || !$chatId) {
+if (!$token || !preg_match('/^\d+:[A-Za-z0-9_-]+$/D', $token)
+    || !preg_match('/^-?\d+$/D', $chatId)) {
     http_response_code(500);
     echo json_encode(["message" => "Telegram delivery is not configured"]);
     exit;
@@ -27,12 +30,15 @@ if (!is_array($body)) {
 }
 
 $receipt = isset($body["receipt"]) && is_string($body["receipt"])
-    ? substr(preg_replace("/[^A-Za-z0-9-]/", "", $body["receipt"]), 0, 36)
+    ? $body["receipt"]
     : "";
 
-if ($receipt === "") {
+if (!preg_match(
+    '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD',
+    $receipt
+)) {
     http_response_code(400);
-    echo json_encode(["message" => "Missing confirmation receipt"]);
+    echo json_encode(["message" => "Invalid confirmation receipt"]);
     exit;
 }
 
@@ -48,6 +54,12 @@ $payload = http_build_query([
 ]);
 
 $ch = curl_init($telegramUrl);
+if ($ch === false) {
+    http_response_code(500);
+    echo json_encode(["message" => "Telegram delivery could not be initialized"]);
+    exit;
+}
+
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => $payload,
@@ -60,7 +72,17 @@ $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $curlError = curl_error($ch);
 curl_close($ch);
 
-if ($telegramResponse === false || $httpStatus < 200 || $httpStatus >= 300) {
+if ($telegramResponse === false) {
+    error_log("Telegram confirmation request failed: " . $curlError);
+    http_response_code(502);
+    echo json_encode(["message" => "Telegram delivery failed"]);
+    exit;
+}
+
+$telegramResult = json_decode($telegramResponse, true);
+if ($httpStatus < 200 || $httpStatus >= 300
+    || !is_array($telegramResult)
+    || ($telegramResult["ok"] ?? false) !== true) {
     http_response_code(502);
     echo json_encode(["message" => "Telegram delivery failed"]);
     exit;
