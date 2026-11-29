@@ -13,6 +13,25 @@ const setStatus = (message, isError = false) => {
   status.style.display = "block";
 };
 
+form.addEventListener(
+  "invalid",
+  (event) => {
+    const control = event.target;
+    if (control instanceof HTMLElement) {
+      control.setAttribute("aria-invalid", "true");
+      setStatus("እባክዎ ሁሉንም አስፈላጊ መረጃዎች ያሟሉ።", true);
+    }
+  },
+  true,
+);
+
+form.addEventListener("input", (event) => {
+  const control = event.target;
+  if (control instanceof HTMLInputElement) {
+    control.removeAttribute("aria-invalid");
+  }
+});
+
 const validatePhoto = (file) => {
   if (!file) return false;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {

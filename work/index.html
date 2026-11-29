@@ -136,6 +136,7 @@
           method="post"
           enctype="multipart/form-data"
         >
+          <p class="required-note"><span aria-hidden="true">*</span> ሁሉም ተለይተው የተጠቀሰላቸው መስኮች ያስፈልጋሉ</p>
           <div class="form-grid">
             <div class="full">
               <label class="field-label" for="name">
@@ -149,18 +150,20 @@
                 name="name"
                 type="text"
                 placeholder="ሙሉ ስምዎን ያስገቡ"
+                autocomplete="name"
                 minlength="2"
                 maxlength="100"
                 required
               />
             </div>
             <div class="full">
-              <span class="fieldset-title field-label">
+              <fieldset class="fieldset-group">
+                <legend class="fieldset-title field-label">
                 <svg class="field-icon" aria-hidden="true">
                   <use href="#icon-person" />
                 </svg>
                 ፆታ *
-              </span>
+                </legend>
               <div class="radios">
                 <label class="radio"
                   ><input type="radio" name="gender" value="ወንድ" required />
@@ -170,6 +173,7 @@
                   ><input type="radio" name="gender" value="ሴት" /> ሴት</label
                 >
               </div>
+              </fieldset>
             </div>
             <div class="full">
               <label class="field-label" for="birthday">
@@ -178,7 +182,13 @@
                 </svg>
                 የትዉልድ ቀን ወር ዓመት *
               </label>
-              <input id="birthday" name="birthday" type="date" required />
+              <input
+                id="birthday"
+                name="birthday"
+                type="date"
+                autocomplete="bday"
+                required
+              />
             </div>
             <div class="full">
               <label class="field-label" for="birthplace">
@@ -271,11 +281,14 @@
                 name="phone"
                 type="tel"
                 placeholder="09xxxxxxxx"
+                autocomplete="tel"
+                aria-describedby="phone-help"
                 pattern="[-0-9+ ]{7,20}"
                 title="Enter 7 to 20 characters using digits, +, spaces, or hyphens."
                 maxlength="20"
                 required
               />
+              <small class="field-help" id="phone-help">ቁጥርዎን ከ 09 በመጀመር ያስገቡ</small>
             </div>
             <div class="full">
               <label class="field-label" for="identity">
