@@ -1,4 +1,4 @@
-"""Development server for the application page and mail submission endpoint."""
+"""Development server for the registration page and email endpoint."""
 
 from __future__ import annotations
 

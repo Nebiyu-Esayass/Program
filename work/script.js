@@ -82,16 +82,16 @@ form.addEventListener("submit", async (event) => {
     }
 
     if (!response.ok || !result.ok || !result.receipt) {
-      throw new Error(result.message || "ማመልከቻው አልተላከም።");
+      throw new Error(result.message || "ምዝገባው አልተላከም።");
     }
-    setStatus(`ማመልከቻው ተልኳል። የማረጋገጫ ቁጥር: ${result.receipt}`);
+    setStatus(`ምዝገባው ተልኳል። የማረጋገጫ ቁጥር: ${result.receipt}`);
     form.reset();
     uploadLabel.textContent = "ፎቶ ይምረጡ";
   } catch (error) {
-    const message = error instanceof Error ? error.message : "ማመልከቻው አልተላከም።";
+    const message = error instanceof Error ? error.message : "ምዝገባው አልተላከም።";
     setStatus(message, true);
   } finally {
     button.disabled = false;
-    button.textContent = "የማሳያ ማመልከቻ ይላኩ";
+    button.textContent = "ይመዝገቡ";
   }
 });

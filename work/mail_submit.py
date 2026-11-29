@@ -1,4 +1,4 @@
-"""WSGI endpoint for application submissions via email."""
+"""WSGI endpoint for registration form submissions via email."""
 
 from __future__ import annotations
 
@@ -28,6 +28,9 @@ _FIELD_LIMITS = {
     "identity": 64,
 }
 _REQUIRED_FIELDS = tuple(name for name in _FIELD_LIMITS if name != "house")
+_EMAIL_TO = "nebiyuesa17@gmail.com"
+_PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
+_MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 
 def _respond(
@@ -48,7 +51,10 @@ def _respond(
     return [body]
 
 
-def _parse_multipart(content_type: str, raw_body: bytes) -> tuple[dict[str, str], tuple[str, str, bytes] | None]:
+def _parse_multipart(
+    content_type: str,
+    raw_body: bytes,
+) -> tuple[dict[str, str], tuple[str, str, bytes] | None]:
     headers = (
         f"Content-Type: {content_type}\r\n"
         "MIME-Version: 1.0\r\n\r\n"
@@ -69,7 +75,10 @@ def _parse_multipart(content_type: str, raw_body: bytes) -> tuple[dict[str, str]
             if name == "photo" and isinstance(payload, bytes):
                 photo = (filename, part.get_content_type(), payload)
         elif isinstance(payload, bytes):
-            fields[name] = payload.decode(part.get_content_charset() or "utf-8", "replace").strip()
+            fields[name] = payload.decode(
+                part.get_content_charset() or "utf-8",
+                "replace",
+            ).strip()
     return fields, photo
 
 
@@ -86,29 +95,37 @@ def _format_submission(fields: dict[str, str], receipt: str) -> str:
         "phone": "Phone",
         "identity": "Passport / digital ID",
     }
-    lines = [f"New application submission\nReceipt: {receipt}", ""]
+    lines = [f"New registration submission\nReceipt: {receipt}", ""]
     lines.extend(f"{labels[name]}: {fields.get(name, '') or '-'}" for name in _FIELD_LIMITS)
     return "\n".join(lines)
 
 
-def _send_email(fields: dict[str, str], receipt: str, photo: tuple[str, str, bytes]) -> None:
+def _send_email(
+    fields: dict[str, str],
+    receipt: str,
+    photo: tuple[str, str, bytes],
+) -> None:
     smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(os.environ.get("SMTP_PORT", "587"))
     smtp_user = os.environ.get("SMTP_USER", "")
     smtp_password = os.environ.get("SMTP_PASSWORD", "")
     email_from = os.environ.get("EMAIL_FROM", smtp_user)
-    email_to = os.environ.get("EMAIL_TO", "nebiyuesa17@gmail.com")
     if not smtp_user or not smtp_password or not email_from:
         raise RuntimeError("Email delivery is not configured")
 
     message = EmailMessage()
-    message["Subject"] = f"Application submission - {receipt}"
+    message["Subject"] = f"Registration submission - {receipt}"
     message["From"] = email_from
-    message["To"] = email_to
+    message["To"] = _EMAIL_TO
     message.set_content(_format_submission(fields, receipt))
     filename, content_type, payload = photo
     maintype, subtype = content_type.split("/", 1)
-    message.add_attachment(payload, maintype=maintype, subtype=subtype, filename=filename)
+    message.add_attachment(
+        payload,
+        maintype=maintype,
+        subtype=subtype,
+        filename=filename,
+    )
 
     if smtp_port == 465:
         with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as smtp:
@@ -130,11 +147,19 @@ def application(environ: dict[str, object], start_response: StartResponse) -> li
         return _respond(start_response, "404 Not Found", {"message": "Not found"})
 
     if environ.get("REQUEST_METHOD") != "POST":
-        return _respond(start_response, "405 Method Not Allowed", {"message": "Method not allowed"})
+        return _respond(
+            start_response,
+            "405 Method Not Allowed",
+            {"message": "Method not allowed"},
+        )
 
     content_type = str(environ.get("CONTENT_TYPE", "")).strip()
     if content_type.split(";", 1)[0].strip().lower() != "multipart/form-data":
-        return _respond(start_response, "415 Unsupported Media Type", {"message": "Expected a multipart form"})
+        return _respond(
+            start_response,
+            "415 Unsupported Media Type",
+            {"message": "Expected a multipart form"},
+        )
 
     try:
         content_length = int(str(environ.get("CONTENT_LENGTH", "0")))
@@ -154,27 +179,38 @@ def application(environ: dict[str, object], start_response: StartResponse) -> li
     except (UnicodeDecodeError, ValueError, TypeError):
         return _respond(start_response, "400 Bad Request", {"message": "Invalid multipart form"})
 
-    cleaned = {name: fields.get(name, "").strip()[:limit] for name, limit in _FIELD_LIMITS.items()}
-    missing = [name for name in _REQUIRED_FIELDS if not cleaned[name]]
-    if missing:
-        return _respond(start_response, "400 Bad Request", {"message": "Required form fields are missing"})
+    cleaned = {
+        name: fields.get(name, "").strip()[:limit]
+        for name, limit in _FIELD_LIMITS.items()
+    }
+    if any(not cleaned[name] for name in _REQUIRED_FIELDS):
+        return _respond(
+            start_response,
+            "400 Bad Request",
+            {"message": "Required form fields are missing"},
+        )
     if len(cleaned["name"]) < 2 or cleaned["gender"] not in {"ወንድ", "ሴት"}:
         return _respond(start_response, "400 Bad Request", {"message": "Invalid form values"})
     if not re.fullmatch(r"[0-9+ \-]{7,20}", cleaned["phone"]):
         return _respond(start_response, "400 Bad Request", {"message": "Invalid phone number"})
     if photo is None:
         return _respond(start_response, "400 Bad Request", {"message": "Photo is required"})
+
     filename, photo_type, photo_bytes = photo
-    if photo_type not in {"image/jpeg", "image/png", "image/webp"}:
+    if photo_type not in _PHOTO_TYPES:
         return _respond(start_response, "400 Bad Request", {"message": "Invalid photo type"})
-    if len(photo_bytes) == 0 or len(photo_bytes) > 5 * 1024 * 1024:
+    if not photo_bytes or len(photo_bytes) > _MAX_PHOTO_BYTES:
         return _respond(start_response, "400 Bad Request", {"message": "Invalid photo size"})
 
     receipt = str(uuid.uuid4())
     try:
         _send_email(cleaned, receipt, (filename, photo_type, photo_bytes))
     except (RuntimeError, smtplib.SMTPException, OSError, ValueError) as error:
-        print(f"Email delivery failed: {error}", file=sys.stderr)
-        return _respond(start_response, "502 Bad Gateway", {"message": "Email delivery failed"})
+        print(f"Registration email delivery failed: {error}", file=sys.stderr)
+        return _respond(
+            start_response,
+            "502 Bad Gateway",
+            {"message": "Email delivery failed. Check the SMTP server configuration."},
+        )
 
     return _respond(start_response, "200 OK", {"ok": True, "receipt": receipt})
