@@ -4,6 +4,7 @@ const upload = document.querySelector(".upload");
 const uploadLabel = document.querySelector("#upload-label");
 const status = document.querySelector("#status");
 const button = form.querySelector(".submit");
+const buttonLabel = button.querySelector(".button-label");
 const maxPhotoBytes = 5 * 1024 * 1024;
 
 const setStatus = (message, isError = false) => {
@@ -62,7 +63,7 @@ form.addEventListener("submit", async (event) => {
   if (!validatePhoto(photo.files[0])) return;
 
   button.disabled = true;
-  button.textContent = "በመላክ ላይ…";
+  buttonLabel.textContent = "በመላክ ላይ…";
   status.style.display = "none";
   status.classList.remove("error");
 
@@ -92,6 +93,6 @@ form.addEventListener("submit", async (event) => {
     setStatus(message, true);
   } finally {
     button.disabled = false;
-    button.textContent = "ይመዝገቡ";
+    buttonLabel.textContent = "ይመዝገቡ";
   }
 });
