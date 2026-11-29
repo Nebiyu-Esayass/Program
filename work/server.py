@@ -13,10 +13,10 @@ from mail_submit import application as mail_application
 StartResponse = Callable[[str, list[tuple[str, str]]], object]
 _WORK_DIR = Path(__file__).resolve().parent
 _STATIC_FILES = {
-    "/": "mk.html",
-    "/mk.html": "mk.html",
-    "/mk.css": "mk.css",
-    "/mk.js": "mk.js",
+    "/": "index.html",
+    "/index.html": "index.html",
+    "/styles.css": "styles.css",
+    "/script.js": "script.js",
 }
 
 
