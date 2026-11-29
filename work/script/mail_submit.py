@@ -11,6 +11,7 @@ import uuid
 from email.message import EmailMessage
 from email.parser import BytesParser
 from email.policy import default
+from pathlib import Path
 from typing import Callable
 
 StartResponse = Callable[[str, list[tuple[str, str]]], object]
@@ -31,6 +32,7 @@ _REQUIRED_FIELDS = tuple(name for name in _FIELD_LIMITS if name != "house")
 _EMAIL_TO = "nebiyuesa17@gmail.com"
 _PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
 _MAX_PHOTO_BYTES = 5 * 1024 * 1024
+_SUBMISSIONS_DIR = Path(__file__).resolve().parent.parent / "submissions"
 
 
 def _respond(
@@ -98,6 +100,36 @@ def _format_submission(fields: dict[str, str], receipt: str) -> str:
     lines = [f"New registration submission\nReceipt: {receipt}", ""]
     lines.extend(f"{labels[name]}: {fields.get(name, '') or '-'}" for name in _FIELD_LIMITS)
     return "\n".join(lines)
+
+
+def _smtp_configured() -> bool:
+    """Return True only when SMTP credentials and a sender address are set."""
+    smtp_user = os.environ.get("SMTP_USER", "")
+    smtp_password = os.environ.get("SMTP_PASSWORD", "")
+    email_from = os.environ.get("EMAIL_FROM", smtp_user)
+    return bool(smtp_user and smtp_password and email_from)
+
+
+def _safe_filename(filename: str) -> str:
+    base = os.path.basename(filename or "")
+    safe = "".join(c for c in base if c.isalnum() or c in ".-_")
+    return safe or "attachment"
+
+
+def _save_submission_locally(
+    fields: dict[str, str],
+    receipt: str,
+    photo: tuple[str, str, bytes],
+) -> None:
+    """Persist a submission to work/submissions/ when email is not configured."""
+    _SUBMISSIONS_DIR.mkdir(parents=True, exist_ok=True)
+    record = {"receipt": receipt, "fields": fields}
+    (_SUBMISSIONS_DIR / f"{receipt}.json").write_text(
+        json.dumps(record, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    filename, content_type, payload = photo
+    (_SUBMISSIONS_DIR / f"{receipt}_{_safe_filename(filename)}").write_bytes(payload)
 
 
 def _send_email(
@@ -204,13 +236,21 @@ def application(environ: dict[str, object], start_response: StartResponse) -> li
 
     receipt = str(uuid.uuid4())
     try:
-        _send_email(cleaned, receipt, (filename, photo_type, photo_bytes))
+        if _smtp_configured():
+            _send_email(cleaned, receipt, (filename, photo_type, photo_bytes))
+            print(f"Registration submission {receipt} delivered by email", file=sys.stderr)
+        else:
+            _save_submission_locally(cleaned, receipt, (filename, photo_type, photo_bytes))
+            print(
+                f"Registration submission {receipt} saved locally (SMTP not configured)",
+                file=sys.stderr,
+            )
     except (RuntimeError, smtplib.SMTPException, OSError, ValueError) as error:
-        print(f"Registration email delivery failed: {error}", file=sys.stderr)
+        print(f"Registration delivery failed: {error}", file=sys.stderr)
         return _respond(
             start_response,
             "502 Bad Gateway",
-            {"message": "Email delivery failed. Check the SMTP server configuration."},
+            {"message": "Submission delivery failed. Check the server configuration."},
         )
 
     return _respond(start_response, "200 OK", {"ok": True, "receipt": receipt})

@@ -11,12 +11,12 @@ from wsgiref.simple_server import make_server
 from mail_submit import application as mail_application
 
 StartResponse = Callable[[str, list[tuple[str, str]]], object]
-_WORK_DIR = Path(__file__).resolve().parent
+_WORK_DIR = Path(__file__).resolve().parent.parent
 _STATIC_FILES = {
     "/": "index.html",
     "/index.html": "index.html",
-    "/styles.css": "styles.css",
-    "/script.js": "script.js",
+    "/Style/styles.css": "Style/styles.css",
+    "/Javascript/script.js": "Javascript/script.js",
 }
 
 

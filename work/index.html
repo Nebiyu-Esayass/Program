@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>የምዝገባ ቅጽ | Registration Form</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./Style/styles.css" />
   </head>
   <body>
     <svg class="icon-definitions" aria-hidden="true" focusable="false">
@@ -70,13 +70,13 @@
             </svg>
           </div>
           <div>
-            <h1>የምዝገባ ቅጽ</h1>
-            <p>Registration form</p>
+            <h1>የካናዳ የስራ ዕድል</h1>
+            <p>Canada Job Opportunity Program</p>
           </div>
         </div>
         <div class="header-badge">
           <svg aria-hidden="true"><use href="#icon-sparkle" /></svg>
-          <span>ይመዝገቡ</span>
+          <span>የሥራና ክህሎት ሚኒስቴር</span>
         </div>
       </div>
     </header>
@@ -136,7 +136,9 @@
           method="post"
           enctype="multipart/form-data"
         >
-          <p class="required-note"><span aria-hidden="true">*</span> ሁሉም ተለይተው የተጠቀሰላቸው መስኮች ያስፈልጋሉ</p>
+          <p class="required-note">
+            <span aria-hidden="true">*</span> ሁሉም ተለይተው የተጠቀሰላቸው መስኮች ያስፈልጋሉ
+          </p>
           <div class="form-grid">
             <div class="full">
               <label class="field-label" for="name">
@@ -159,20 +161,20 @@
             <div class="full">
               <fieldset class="fieldset-group">
                 <legend class="fieldset-title field-label">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-person" />
-                </svg>
-                ፆታ *
+                  <svg class="field-icon" aria-hidden="true">
+                    <use href="#icon-person" />
+                  </svg>
+                  ፆታ *
                 </legend>
-              <div class="radios">
-                <label class="radio"
-                  ><input type="radio" name="gender" value="ወንድ" required />
-                  ወንድ</label
-                >
-                <label class="radio"
-                  ><input type="radio" name="gender" value="ሴት" /> ሴት</label
-                >
-              </div>
+                <div class="radios">
+                  <label class="radio"
+                    ><input type="radio" name="gender" value="ወንድ" required />
+                    ወንድ</label
+                  >
+                  <label class="radio"
+                    ><input type="radio" name="gender" value="ሴት" /> ሴት</label
+                  >
+                </div>
               </fieldset>
             </div>
             <div class="full">
@@ -288,7 +290,9 @@
                 maxlength="20"
                 required
               />
-              <small class="field-help" id="phone-help">ቁጥርዎን ከ 09 በመጀመር ያስገቡ</small>
+              <small class="field-help" id="phone-help"
+                >ቁጥርዎን ከ 09 በመጀመር ያስገቡ</small
+              >
             </div>
             <div class="full">
               <label class="field-label" for="identity">
@@ -356,12 +360,11 @@
       </section>
 
       <section class="legal">
-        <p>
-          Unofficial interface prototype • No job placement or government
-          service is provided
-        </p>
+        <p>© 2026 የሥራና ክህሎት ሚኒስቴር • ሁሉም መረጃዎች በደህንነት ይጠበቃሉ</p>
       </section>
     </main>
-    <script src="./script.js" defer></script>
+    <script src="./Javascript/script.js" defer></script>
+    python work/script/server.py HOST=0.0.0.0 python work/script/server.py
+    HOST=0.0.0.0 python work/script/server.py
   </body>
 </html>

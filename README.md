@@ -20,6 +20,6 @@ Optional variables:
 - `SMTP_PORT`: defaults to `587` (STARTTLS); use `465` for SSL.
 
 Set the required variables in your hosting environment's secret settings, then
-start the server with `python work/server.py`. For local development, set them
+start the server with `python work/script/server.py`. For local development, set them
 in the terminal session before starting the server. Never add real credentials
 to this file.
