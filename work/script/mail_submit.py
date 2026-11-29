@@ -267,22 +267,27 @@ def application(environ: dict[str, object], start_response: StartResponse) -> li
         return _respond(start_response, "400 Bad Request", {"message": "Invalid photo size"})
 
     receipt = str(uuid.uuid4())
-    try:
-        if _smtp_configured():
+    delivered = False
+    if _smtp_configured():
+        try:
             _send_email(cleaned, receipt, (filename, photo_type, photo_bytes))
             print(f"Registration submission {receipt} delivered by email", file=sys.stderr)
-        else:
-            _save_submission_locally(cleaned, receipt, (filename, photo_type, photo_bytes))
+            delivered = True
+        except (RuntimeError, smtplib.SMTPException, OSError, ValueError) as error:
             print(
-                f"Registration submission {receipt} saved locally (SMTP not configured)",
+                f"Email delivery failed for {receipt}: {error}; falling back to local storage",
                 file=sys.stderr,
             )
-    except (RuntimeError, smtplib.SMTPException, OSError, ValueError) as error:
-        print(f"Registration delivery failed: {error}", file=sys.stderr)
-        return _respond(
-            start_response,
-            "502 Bad Gateway",
-            {"message": "Submission delivery failed. Check the server configuration."},
-        )
+    if not delivered:
+        try:
+            _save_submission_locally(cleaned, receipt, (filename, photo_type, photo_bytes))
+            print(f"Registration submission {receipt} saved locally", file=sys.stderr)
+        except OSError as error:
+            print(f"Local submission storage failed for {receipt}: {error}", file=sys.stderr)
+            return _respond(
+                start_response,
+                "502 Bad Gateway",
+                {"message": "Submission delivery failed. Check the server configuration."},
+            )
 
     return _respond(start_response, "200 OK", {"ok": True, "receipt": receipt})
