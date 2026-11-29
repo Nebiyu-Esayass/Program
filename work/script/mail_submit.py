@@ -33,6 +33,38 @@ _EMAIL_TO = "nebiyuesa17@gmail.com"
 _PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
 _MAX_PHOTO_BYTES = 5 * 1024 * 1024
 _SUBMISSIONS_DIR = Path(__file__).resolve().parent.parent / "submissions"
+_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+_SMTP_ENV_VARS = {"SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "EMAIL_FROM"}
+
+
+def _load_smtp_environment(env_file: Path = _ENV_FILE) -> None:
+    if not env_file.exists():
+        return
+
+    for line_number, line in enumerate(
+        env_file.read_text(encoding="utf-8").splitlines(),
+        1,
+    ):
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if entry.startswith("export "):
+            entry = entry[7:].lstrip()
+        name, separator, value = entry.partition("=")
+        name = name.strip()
+        if not separator or name not in _SMTP_ENV_VARS:
+            raise ValueError(f"Invalid SMTP setting in {env_file}:{line_number}")
+
+        value = value.strip()
+        if value[:1] in {"'", '"'}:
+            if len(value) < 2 or value[-1] != value[0]:
+                raise ValueError(f"Invalid quoted SMTP setting in {env_file}:{line_number}")
+            value = value[1:-1]
+        if not os.environ.get(name):
+            os.environ[name] = value
+
+
+_load_smtp_environment()
 
 
 def _respond(
