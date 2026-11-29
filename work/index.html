@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>የምዝገባ ቅጽ | Registration Form</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23fff'/%3E%3Crect width='16' height='64' fill='%23d52b1e'/%3E%3Crect x='48' width='16' height='64' fill='%23d52b1e'/%3E%3Cpath d='M32 8l-3.2 9.3-5.8-3.1 2.1 13.2-7.1-3.7 3.2 9.4-7.2.7 18 14.2 18-14.2-7.2-.7 3.2-9.4-7.1 3.7 2.1-13.2-5.8 3.1L32 8Z' fill='%23d52b1e'/%3E%3Cpath d='M30 45h4v10h-4z' fill='%23d52b1e'/%3E%3C/svg%3E"
+      type="image/svg+xml"
+    />
+
     <link rel="stylesheet" href="./Style/styles.css" />
   </head>
   <body>
@@ -53,19 +59,12 @@
       <div class="header-inner">
         <div class="brand">
           <div class="flag" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
+            <svg viewBox="0 0 24 24" stroke="none">
+              <rect width="24" height="24" fill="#d80621" />
+              <rect x="6" width="12" height="24" fill="#ffffff" />
               <path
-                d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"
-              />
-              <path
-                d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"
+                fill="#d80621"
+                d="M12 1.5l1.35 4.1 2.15-1.1-.7 3.1 3.3-1.1-1 3.1 4.15.7-5.25 4.1 1 2.1-4.1-1.1V20h-1.8v-4.6l-4.1 1.1 1-2.1-5.25-4.1 4.15-.7-1-3.1 3.3 1.1-.7-3.1 2.15 1.1L12 1.5Z"
               />
             </svg>
           </div>
@@ -130,6 +129,39 @@
           </span>
           የምዝገባ ቅጽ
         </div>
+        <!-- Progress indicator -->
+        <div class="progress-wrapper">
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Application progress"
+            aria-valuemin="0"
+            aria-valuemax="3"
+            aria-valuenow="0"
+            aria-valuetext="Step 1 of 4"
+          >
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="progress-step active" data-step="1" aria-current="step">
+              <span class="step-number">1</span>
+              <span class="step-label">Personal</span>
+            </div>
+            <div class="progress-step" data-step="2">
+              <span class="step-number">2</span>
+              <span class="step-label">Location</span>
+            </div>
+            <div class="progress-step" data-step="3">
+              <span class="step-number">3</span>
+              <span class="step-label">Contact</span>
+            </div>
+            <div class="progress-step" data-step="4">
+              <span class="step-number">4</span>
+              <span class="step-label">Photo</span>
+            </div>
+          </div>
+        </div>
+
         <form
           id="application-form"
           action="./mail-submit"
@@ -139,7 +171,15 @@
           <p class="required-note">
             <span aria-hidden="true">*</span> ሁሉም ተለይተው የተጠቀሰላቸው መስኮች ያስፈልጋሉ
           </p>
-          <div class="form-grid">
+
+          <div class="form-steps">
+            <!-- Step 1: Personal Details -->
+            <div class="step active" data-step="1">
+              <div class="step-header">
+                <h3 class="step-title" tabindex="-1">Personal Details</h3>
+                <p class="step-desc">Your full name, gender, birth date, and place of birth.</p>
+              </div>
+              <div class="form-grid step-grid">
             <div class="full">
               <label class="field-label" for="name">
                 <svg class="field-icon" aria-hidden="true">
@@ -208,8 +248,23 @@
                 required
               />
             </div>
-            <div>
-              <label class="field-label" for="region">
+              </div>
+              <div class="step-nav">
+                <button type="button" class="nav-btn next-btn primary" data-from="1">
+                  Next →
+                  <span class="nav-icon">›</span>
+                </button>
+              </div>
+            </div>
+            <!-- Step 2: Location -->
+            <div class="step" data-step="2">
+              <div class="step-header">
+                <h3 class="step-title" tabindex="-1">Location</h3>
+                <p class="step-desc">Where you live — region, zone, district, and house number.</p>
+              </div>
+              <div class="form-grid step-grid">
+                <div>
+                  <label class="field-label" for="region">
                 <svg class="field-icon" aria-hidden="true">
                   <use href="#icon-pin" />
                 </svg>
@@ -271,8 +326,26 @@
                 maxlength="30"
               />
             </div>
-            <div class="full">
-              <label class="field-label" for="phone">
+              </div>
+              <div class="step-nav">
+                <button type="button" class="nav-btn prev-btn" data-from="2">
+                  <span class="nav-icon">‹</span> Previous
+                </button>
+                <button type="button" class="nav-btn next-btn primary" data-from="2">
+                  Next →
+                  <span class="nav-icon">›</span>
+                </button>
+              </div>
+            </div>
+            <!-- Step 3: Contact & ID -->
+            <div class="step" data-step="3">
+              <div class="step-header">
+                <h3 class="step-title" tabindex="-1">Contact & ID</h3>
+                <p class="step-desc">Phone number and passport / digital ID.</p>
+              </div>
+              <div class="form-grid step-grid">
+                <div class="full">
+                  <label class="field-label" for="phone">
                 <svg class="field-icon" aria-hidden="true">
                   <use href="#icon-phone" />
                 </svg>
@@ -282,11 +355,12 @@
                 id="phone"
                 name="phone"
                 type="tel"
-                placeholder="09xxxxxxxx"
+                placeholder="09XXXXXXXX"
                 autocomplete="tel"
+                data-mask="phone"
                 aria-describedby="phone-help"
-                pattern="[-0-9+ ]{7,20}"
-                title="Enter 7 to 20 characters using digits, +, spaces, or hyphens."
+                pattern="[0-9]{7,20}"
+                title="Enter 7 to 20 digits."
                 maxlength="20"
                 required
               />
@@ -310,9 +384,26 @@
                 required
               />
             </div>
-
-            <div class="full">
-              <span class="fieldset-title">ጉርድ ፎቶ *</span>
+              </div>
+              <div class="step-nav">
+                <button type="button" class="nav-btn prev-btn" data-from="3">
+                  <span class="nav-icon">‹</span> Previous
+                </button>
+                <button type="button" class="nav-btn next-btn primary" data-from="3">
+                  Next →
+                  <span class="nav-icon">›</span>
+                </button>
+              </div>
+            </div>
+            <!-- Step 4: Photo & Submit -->
+            <div class="step" data-step="4">
+              <div class="step-header">
+                <h3 class="step-title" tabindex="-1">Photo & Submit</h3>
+                <p class="step-desc">Upload your photo and complete the application.</p>
+              </div>
+              <div class="form-grid step-grid">
+                <div class="full">
+                  <span class="fieldset-title">ጉርድ ፎቶ *</span>
               <label class="upload" for="photo">
                 <input
                   id="photo"
@@ -340,14 +431,21 @@
                 </span>
               </label>
             </div>
-
-            <div class="full">
-              <button class="submit" type="submit">
-                <span class="button-label">ይመዝገቡ</span>
-                <svg class="button-icon" aria-hidden="true">
-                  <use href="#icon-arrow" />
-                </svg>
-              </button>
+              </div>
+              <div class="step-nav submit-nav">
+                <button type="button" class="nav-btn prev-btn" data-from="4">
+                  <span class="nav-icon">‹</span> Previous
+                </button>
+                <button
+                  class="submit submit-final"
+                  type="submit"
+                >
+                  <span class="button-label">Submit Application</span>
+                  <svg class="button-icon" aria-hidden="true">
+                    <use href="#icon-arrow" />
+                  </svg>
+                </button>
+              </div>
               <div
                 class="status"
                 id="status"
