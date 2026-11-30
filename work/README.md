@@ -1,30 +1,23 @@
-# Program
-my chanal
+# Registration Form UI Demo
 
-## Registration email setup
+This is a static, non-collecting interface demo. Its example fields are
+disabled, it has no upload or email endpoint, and the finish button only
+demonstrates the local completion state. Do not enter real personal
+information.
 
-The registration form sends submissions and photo attachments through Gmail
-SMTP. The server reads SMTP settings from its environment or from a `.env` file
-in the repository root. Start local setup by copying `.env.example` to `.env`
-and replacing the example sender and password with your own credentials. The
-`.env` file is ignored by Git; do not put credentials in the HTML form or
-commit them to the repository.
+## Run locally
 
-Required environment variables:
+From the repository root, run:
 
-- `SMTP_USER`: Gmail address used to send the registration emails.
-- `SMTP_PASSWORD`: a Google app password for that account, not its regular
-  password.
+```sh
+python work/script/server.py
+```
 
-Optional variables:
+Open `http://localhost:8000`.
 
-- `EMAIL_FROM`: sender address; defaults to `SMTP_USER`.
-- `SMTP_HOST`: defaults to `smtp.gmail.com`.
-- `SMTP_PORT`: defaults to `587` (STARTTLS); use `465` for SSL.
+## Free public site
 
-Use a Google app password for `SMTP_PASSWORD`, not the account's regular
-password. For hosted deployments, set the required variables in the hosting
-environment's secret settings. For local development, configure `.env` or set
-the variables in the terminal session before starting the server with
-`python work/script/server.py`. Environment variables take precedence over
-values in `.env`; restart the server after changing either source.
+The GitHub Pages workflow publishes only `work/index.html`, `work/Style`, and
+`work/Javascript`. It does not publish or run the Python development server.
+The public site is available at
+`https://nebiyu-esayass.github.io/Program/` after the Pages deployment finishes.

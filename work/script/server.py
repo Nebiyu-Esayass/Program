@@ -1,4 +1,4 @@
-"""Development server for the registration page and email endpoint."""
+"""Development server for the non-collecting registration UI demo."""
 
 from __future__ import annotations
 
@@ -7,8 +7,6 @@ import os
 from pathlib import Path
 from typing import Callable
 from wsgiref.simple_server import make_server
-
-from mail_submit import application as mail_application
 
 StartResponse = Callable[[str, list[tuple[str, str]]], object]
 _WORK_DIR = Path(__file__).resolve().parent.parent
@@ -22,9 +20,6 @@ _STATIC_FILES = {
 
 def application(environ: dict[str, object], start_response: StartResponse) -> list[bytes]:
     path = str(environ.get("PATH_INFO", ""))
-    if path.rstrip("/") == "/mail-submit":
-        return mail_application(environ, start_response)
-
     method = str(environ.get("REQUEST_METHOD", ""))
     if method not in {"GET", "HEAD"}:
         body = b"Method not allowed"
