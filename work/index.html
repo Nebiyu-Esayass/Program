@@ -101,12 +101,24 @@
             aria-label="ወደ ጨለማ ሁነታ ቀይር"
             title="ወደ ጨለማ ሁነታ ቀይር"
           >
-            <svg class="theme-icon theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24">
+            <svg
+              class="theme-icon theme-icon-sun"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+            >
               <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+              ></path>
             </svg>
-            <svg class="theme-icon theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+            <svg
+              class="theme-icon theme-icon-moon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"
+              ></path>
             </svg>
           </button>
         </div>
@@ -133,17 +145,16 @@
           ወደ ማሳያው እንኳን በደህና መጡ
         </h2>
         <p>
-          ይህ ለማሳያ ብቻ የተዘጋጀ የምዝገባ ቅጽ ነው። ከማንኛውም መንግሥት፣
-          ቀጣሪ ወይም የሥራ ፕሮግራም ጋር ግንኙነት የለውም።
+          ይህ ለማሳያ ብቻ የተዘጋጀ የምዝገባ ቅጽ ነው። ከማንኛውም መንግሥት፣ ቀጣሪ ወይም የሥራ ፕሮግራም ጋር ግንኙነት
+          የለውም።
         </p>
         <div class="demo-notice" role="note">
           <svg class="notice-icon" aria-hidden="true">
             <use href="#icon-shield" />
           </svg>
           <span>
-            <strong>ለማሳያ ብቻ፦</strong> የሚያስገቡት መረጃ በዚህ ገጽ ላይ ብቻ
-            ይታያል፤ ወደ ሰርቨር አይላክም እና አይቀመጥም። እውነተኛ የግል
-            መረጃ አያስገቡ።
+            <strong>ለማሳያ ብቻ፦</strong> የሚያስገቡት መረጃ በዚህ ገጽ ላይ ብቻ ይታያል፤ ወደ ሰርቨር
+            አይላክም እና አይቀመጥም። እውነተኛ የግል መረጃ አያስገቡ።
           </span>
         </div>
         <a class="demo-link" href="#application-form">ወደ ምዝገባ ቅጹ ይሂዱ</a>
@@ -168,16 +179,14 @@
         </div>
         <form id="application-form" aria-busy="false" autocomplete="off">
           <p class="required-note">
-            ለማሳያ ብቻ · የሚያስገቡት መረጃ አይላክም ወይም አይቀመጥም
+            ሁሉም መስኮች አስፈላጊ ናቸው፤ ፎቶ መጫን አማራጭ ነው። ለማሳያ ብቻ · የሚያስገቡት መረጃ አይላክም ወይም አይቀመጥም
           </p>
 
           <div class="form-sections">
             <section class="form-section">
               <div class="section-header">
                 <h3 class="section-title">የግል መረጃ</h3>
-                <p class="section-desc">
-                  ሙሉ ስምዎ፣ ጾታዎ፣ የትውልድ ቀንዎ እና የትውልድ ቦታዎ።
-                </p>
+                <p class="section-desc">ሙሉ ስምዎ፣ ጾታዎ፣ የትውልድ ቀንዎ እና የትውልድ ቦታዎ።</p>
               </div>
               <div class="form-grid section-grid">
                 <div>
@@ -190,8 +199,14 @@
                   <input
                     id="name"
                     type="text"
-                    value="የማሳያ አመልካች"
+                    placeholder="ሙሉ ስምዎን ያስገቡ"
+                    pattern="[\p{L}][\p{L}\p{M} .\u2019'\-]{1,59}"
+                    title="ሁለት ወይም ከዚያ በላይ ፊደሎች፣ ክፍተት፣ ወይም ሰረዝ ያስገቡ።"
+                    maxlength="60"
+                    required
+                    aria-describedby="name-error"
                   />
+                  <small class="field-error" id="name-error" aria-live="polite"></small>
                 </div>
                 <div>
                   <fieldset class="fieldset-group">
@@ -202,15 +217,20 @@
                       ጾታ
                     </legend>
                     <div class="radios">
-                      <label class="radio"
-                        >                        <input type="radio" name="gender" value="ወንድ" checked />
+                      <label class="radio">
+                        <input type="radio" name="gender" value="ወንድ" required />
                         <span>ወንድ</span></label
                       >
-                      <label class="radio"
-                        >                        <input type="radio" name="gender" value="ሴት" />
+                      <label class="radio">
+                        <input type="radio" name="gender" value="ሴት" />
                         <span>ሴት</span></label
                       >
                     </div>
+                    <small
+                      class="field-error"
+                      id="gender-error"
+                      aria-live="polite"
+                    ></small>
                   </fieldset>
                 </div>
                 <div>
@@ -223,8 +243,14 @@
                   <input
                     id="birthday"
                     type="date"
-                    value="2000-01-01"
+                    required
+                    aria-describedby="birthday-error"
                   />
+                  <small
+                    class="field-error"
+                    id="birthday-error"
+                    aria-live="polite"
+                  ></small>
                 </div>
                 <div>
                   <label class="field-label" for="birthplace">
@@ -236,16 +262,31 @@
                   <input
                     id="birthplace"
                     type="text"
-                    value="ምሳሌ ከተማ"
+                    placeholder="ለምሳሌ፦ አዲስ አበባ"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,\u0027\u2019\u002F\-]{1,79}"
+                    title="ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
+                    maxlength="80"
+                    required
+                    list="birthplace-options"
+                    aria-describedby="birthplace-help birthplace-error"
                   />
+                  <small class="field-help" id="birthplace-help">
+                    ለመፈለግ ይጻፉ ወይም ዝርዝሩን ያሸብልሉ፤ ከዝርዝሩ ውጭም መተየብ ይችላሉ።
+                  </small>
+                  <small
+                    class="field-error"
+                    id="birthplace-error"
+                    aria-live="polite"
+                  ></small>
                 </div>
               </div>
             </section>
             <section class="form-section">
               <div class="section-header">
                 <h3 class="section-title">የመኖሪያ አድራሻ</h3>
-                <p class="section-desc">
-                  የሚኖሩበት ክልል፣ ዞን፣ ወረዳ እና የቤት ቁጥር።
+                <p class="section-desc">የሚኖሩበት ክልል፣ ዞን፣ ወረዳ እና የቤት ቁጥር።</p>
+                <p class="field-help" id="location-help">
+                  ቦታ ለመፈለግ ይጻፉ ወይም ዝርዝሩን ያሸብልሉ፤ ከዝርዝሩ ውጭም መተየብ ይችላሉ።
                 </p>
               </div>
               <div class="form-grid section-grid">
@@ -259,8 +300,19 @@
                   <input
                     id="region"
                     type="text"
-                    value="ምሳሌ ክልል"
+                    placeholder="ክልልዎን ያስገቡ"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,\u0027\u2019\u002F\-]{1,79}"
+                    title="ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
+                    maxlength="80"
+                    required
+                    list="region-options"
+                    aria-describedby="location-help region-error"
                   />
+                  <small
+                    class="field-error"
+                    id="region-error"
+                    aria-live="polite"
+                  ></small>
                 </div>
                 <div>
                   <label class="field-label" for="zone">
@@ -269,7 +321,18 @@
                     </svg>
                     ዞን
                   </label>
-                  <input id="zone" type="text" value="ምሳሌ ዞን" />
+                  <input
+                    id="zone"
+                    type="text"
+                    placeholder="ዞንዎን ያስገቡ"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,\u0027\u2019\u002F\-]{1,79}"
+                    title="ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
+                    maxlength="80"
+                    required
+                    list="zone-options"
+                    aria-describedby="location-help zone-error"
+                  />
+                  <small class="field-error" id="zone-error" aria-live="polite"></small>
                 </div>
                 <div>
                   <label class="field-label" for="district">
@@ -281,8 +344,19 @@
                   <input
                     id="district"
                     type="text"
-                    value="ምሳሌ ወረዳ"
+                    placeholder="ወረዳዎን ያስገቡ"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,\u0027\u2019\u002F\-]{1,79}"
+                    title="ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
+                    maxlength="80"
+                    required
+                    list="district-options"
+                    aria-describedby="location-help district-error"
                   />
+                  <small
+                    class="field-error"
+                    id="district-error"
+                    aria-live="polite"
+                  ></small>
                 </div>
                 <div>
                   <label class="field-label" for="house">
@@ -291,16 +365,24 @@
                     </svg>
                     የቤት ቁጥር
                   </label>
-                  <input id="house" type="text" value="ለማሳያ ብቻ" />
+                  <input
+                    id="house"
+                    type="text"
+                    placeholder="ለምሳሌ፦ ቤት ቁጥር 12"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\u0020\u002F#.\-]{0,29}"
+                    title="የቤት ቁጥር ወይም ፊደል፣ ቁጥር እና - / # ያስገቡ።"
+                    maxlength="30"
+                    required
+                    aria-describedby="house-error"
+                  />
+                  <small class="field-error" id="house-error" aria-live="polite"></small>
                 </div>
               </div>
             </section>
             <section class="form-section">
               <div class="section-header">
                 <h3 class="section-title">ስልክ እና መታወቂያ</h3>
-                <p class="section-desc">
-                  የስልክ ቁጥር እና ፓስፖርት / ዲጂታል መታወቂያ።
-                </p>
+                <p class="section-desc">የስልክ ቁጥር እና ፓስፖርት / ዲጂታል መታወቂያ።</p>
               </div>
               <div class="form-grid section-grid">
                 <div>
@@ -310,10 +392,21 @@
                     </svg>
                     ስልክ ቁጥር
                   </label>
-                  <input id="phone" type="tel" value="0000000000" />
+                  <input
+                    id="phone"
+                    type="tel"
+                    placeholder="+251 9X XXX XXXX"
+                    pattern="\+251 [79][0-9] [0-9]{3} [0-9]{4}"
+                    title="የኢትዮጵያ ቁጥር ቅርጽ ይጠቀሙ፤ ለምሳሌ +251 91 234 5678።"
+                    maxlength="16"
+                    inputmode="tel"
+                    required
+                    aria-describedby="phone-help phone-error"
+                  />
                   <small class="field-help" id="phone-help"
-                    >የማሳያ ቁጥር ብቻ ነው፤ እውነተኛ የስልክ ቁጥር አይደለም።</small
+                    >ቅርጽ፦ +251 91 234 5678። የማሳያ ቁጥር ብቻ ይጠቀሙ፤ እውነተኛ የስልክ ቁጥር አያስገቡ።</small
                   >
+                  <small class="field-error" id="phone-error" aria-live="polite"></small>
                 </div>
                 <div>
                   <label class="field-label" for="identity">
@@ -322,21 +415,37 @@
                     </svg>
                     ፓስፖርት / ዲጂታል መታወቂያ
                   </label>
-                  <input id="identity" type="text" value="ማሳያ-0000" />
+                  <input
+                    id="identity"
+                    type="text"
+                    placeholder="ለምሳሌ፦ ማሳያ-0000"
+                    pattern="[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}\u0020\u002F\-]{2,29}"
+                    title="ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን፣ / ወይም - ያስገቡ።"
+                    maxlength="30"
+                    required
+                    aria-describedby="identity-error"
+                  />
+                  <small
+                    class="field-error"
+                    id="identity-error"
+                    aria-live="polite"
+                  ></small>
                 </div>
               </div>
             </section>
             <section class="form-section">
               <div class="section-header">
                 <h3 class="section-title">ማሳያው እና ማጠናቀቂያ</h3>
-                <p class="section-desc">
-                  የማሳያ ገጹን ይመልከቱ። ምንም ማመልከቻ አይላክም።
-                </p>
+                <p class="section-desc">የማሳያ ገጹን ይመልከቱ። ምንም ማመልከቻ አይላክም።</p>
               </div>
               <div class="form-grid section-grid">
                 <div class="full">
                   <span class="fieldset-title">ፎቶ መጫኛ (ማሳያ)</span>
-                  <label class="upload demo-upload" id="photo-dropzone" for="photo-file">
+                  <label
+                    class="upload demo-upload"
+                    id="photo-dropzone"
+                    for="photo-file"
+                  >
                     <svg
                       class="upload-icon"
                       viewBox="0 0 24 24"
@@ -365,7 +474,12 @@
                   <small class="field-help" id="photo-help">
                     ፎቶው በአሳሹ ውስጥ ብቻ ይታያል፤ ወደ ሰርቨር አይላክም።
                   </small>
-                  <p class="photo-status" id="photo-status" role="status" aria-live="polite">
+                  <p
+                    class="photo-status"
+                    id="photo-status"
+                    role="status"
+                    aria-live="polite"
+                  >
                     ምንም ፎቶ አልተመረጠም።
                   </p>
                   <div class="photo-preview" id="photo-preview" hidden>
@@ -374,7 +488,11 @@
                       <strong id="photo-file-name"></strong>
                       <span>የማሳያ ቅድመ እይታ · ፎቶው አልተላከም</span>
                     </div>
-                    <button class="photo-remove" id="remove-photo" type="button">
+                    <button
+                      class="photo-remove"
+                      id="remove-photo"
+                      type="button"
+                    >
                       ፎቶውን አስወግድ
                     </button>
                   </div>
@@ -382,6 +500,48 @@
               </div>
             </section>
           </div>
+          <datalist id="birthplace-options">
+            <option value="አዲስ አበባ"></option>
+            <option value="አዳማ"></option>
+            <option value="ባህር ዳር"></option>
+            <option value="ድሬዳዋ"></option>
+            <option value="ጎንደር"></option>
+            <option value="ሐዋሳ"></option>
+            <option value="ጅማ"></option>
+            <option value="መቀሌ"></option>
+            <option value="ወላይታ ሶዶ"></option>
+          </datalist>
+          <datalist id="region-options">
+            <option value="አፋር"></option>
+            <option value="አማራ"></option>
+            <option value="ቤንሻንጉል ጉሙዝ"></option>
+            <option value="ጋምቤላ"></option>
+            <option value="ሐረሪ"></option>
+            <option value="ኦሮሚያ"></option>
+            <option value="ሶማሌ"></option>
+            <option value="ሲዳማ"></option>
+            <option value="ደቡብ ኢትዮጵያ"></option>
+            <option value="ደቡብ ምዕራብ ኢትዮጵያ"></option>
+            <option value="ትግራይ"></option>
+            <option value="ማዕከላዊ ኢትዮጵያ"></option>
+            <option value="አዲስ አበባ"></option>
+            <option value="ድሬዳዋ"></option>
+          </datalist>
+          <datalist id="zone-options">
+            <option value="ሰሜን ሸዋ"></option>
+            <option value="ምስራቅ ሸዋ"></option>
+            <option value="ምዕራብ ጎጃም"></option>
+            <option value="ምስራቅ ጎጃም"></option>
+            <option value="ሰሜን ጎንደር"></option>
+            <option value="ደቡብ ወሎ"></option>
+          </datalist>
+          <datalist id="district-options">
+            <option value="ቦሌ"></option>
+            <option value="ቂርቆስ"></option>
+            <option value="አዲስ ከተማ"></option>
+            <option value="አራዳ"></option>
+            <option value="ልደታ"></option>
+          </datalist>
           <div class="form-actions">
             <button class="submit submit-final" type="submit">
               <span class="button-label">ማሳያውን አጠናቅቅ</span>
