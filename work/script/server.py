@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import mimetypes
 import os
 from pathlib import Path
@@ -47,13 +48,26 @@ def application(environ: dict[str, object], start_response: StartResponse) -> li
 
     content = (_WORK_DIR / filename).read_bytes()
     content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    etag = f'"{hashlib.sha256(content).hexdigest()}"'
+    headers = [
+        ("Content-Type", f"{content_type}; charset=utf-8"),
+        ("Cache-Control", "no-cache"),
+        ("ETag", etag),
+        ("X-Content-Type-Options", "nosniff"),
+    ]
+
+    if_none_match = environ.get("HTTP_IF_NONE_MATCH")
+    if if_none_match and any(
+        candidate.strip() in {etag, "*"}
+        for candidate in if_none_match.split(",")
+    ):
+        start_response("304 Not Modified", headers[1:])
+        return []
+
+    headers.append(("Content-Length", str(len(content))))
     start_response(
         "200 OK",
-        [
-            ("Content-Type", f"{content_type}; charset=utf-8"),
-            ("Content-Length", str(len(content))),
-            ("X-Content-Type-Options", "nosniff"),
-        ],
+        headers,
     )
     return [b"" if method == "HEAD" else content]
 
