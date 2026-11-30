@@ -27,7 +27,8 @@ html {
   --surface: rgba(255, 255, 255, 0.72);
   --surface-soft: rgba(255, 255, 255, 0.58);
   --surface-hover: rgba(243, 240, 255, 0.86);
-  --field-bg: rgba(255, 255, 255, 0.78);
+  --field-bg: #ffffff;
+  --field-border: #818cf8;
   --glass-border: rgba(255, 255, 255, 0.78);
   --track-bg: #e2e8f0;
   --notice-bg: rgba(250, 245, 255, 0.78);
@@ -56,7 +57,8 @@ html {
     --surface: rgba(31, 41, 55, 0.72);
     --surface-soft: rgba(17, 24, 39, 0.68);
     --surface-hover: rgba(55, 65, 81, 0.84);
-    --field-bg: rgba(17, 24, 39, 0.78);
+    --field-bg: #111827;
+    --field-border: #64748b;
     --glass-border: rgba(255, 255, 255, 0.14);
     --track-bg: #374151;
     --notice-bg: rgba(39, 33, 61, 0.86);
@@ -89,7 +91,8 @@ html {
   --surface: rgba(255, 255, 255, 0.72);
   --surface-soft: rgba(255, 255, 255, 0.58);
   --surface-hover: rgba(243, 240, 255, 0.86);
-  --field-bg: rgba(255, 255, 255, 0.78);
+  --field-bg: #ffffff;
+  --field-border: #818cf8;
   --glass-border: rgba(255, 255, 255, 0.78);
   --track-bg: #e2e8f0;
   --notice-bg: rgba(250, 245, 255, 0.78);
@@ -119,7 +122,8 @@ html {
   --surface: rgba(31, 41, 55, 0.72);
   --surface-soft: rgba(17, 24, 39, 0.68);
   --surface-hover: rgba(55, 65, 81, 0.84);
-  --field-bg: rgba(17, 24, 39, 0.78);
+  --field-bg: #111827;
+  --field-border: #64748b;
   --glass-border: rgba(255, 255, 255, 0.14);
   --track-bg: #374151;
   --notice-bg: rgba(39, 33, 61, 0.86);
@@ -774,12 +778,6 @@ label,
   font-size: 12.5px;
   line-height: 1.5;
 }
-.form-section input:disabled {
-  color: var(--ink-soft);
-  cursor: not-allowed;
-  opacity: 1;
-  -webkit-text-fill-color: var(--ink-soft);
-}
 input,
 button {
   font: inherit;
@@ -789,7 +787,7 @@ input[type="tel"],
 input[type="date"] {
   width: 100%;
   height: 52px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--field-border);
   border-radius: var(--radius-sm);
   background: var(--field-bg);
   color: var(--ink);
@@ -828,7 +826,7 @@ input:user-invalid {
 .radio {
   min-width: 100px;
   height: 48px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--field-border);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
@@ -843,16 +841,34 @@ input:user-invalid {
 .radio input {
   width: 18px;
   height: 18px;
-  accent-color: var(--brand);
   margin: 0;
 }
-.radio:has(input:disabled) {
-  cursor: default;
+.radio input[type="radio"] {
+  display: grid;
+  place-content: center;
+  appearance: none;
+  border: 2px solid var(--field-border);
+  border-radius: 50%;
+  background: var(--field-bg);
+}
+.radio input[type="radio"]::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  content: "";
+  transform: scale(0);
+}
+.radio input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+.radio input[type="radio"]:disabled {
+  opacity: 1;
 }
 .radio:has(input:checked) {
   border-color: var(--brand);
   background: var(--surface-hover);
-  color: var(--brand-dark);
+  color: var(--ink);
   box-shadow: 0 0 0 4px rgba(91, 75, 203, 0.12);
 }
 .radio:has(input:checked) span {
@@ -866,11 +882,11 @@ input:user-invalid {
   outline-offset: 2px;
   animation: focus-glow 2.5s ease-in-out infinite;
 }
-.radio:hover:not(:has(input:disabled)) {
+.radio:hover {
   border-color: #c7d2fe;
   transform: translateY(-1px);
 }
-.radio:active:not(:has(input:disabled)) {
+.radio:active {
   transform: translateY(0);
 }
 .upload {
@@ -894,6 +910,9 @@ input:user-invalid {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(91, 75, 203, 0.12);
 }
+.upload.is-invalid {
+  border-color: #ef4444;
+}
 .upload:active {
   transform: translateY(0);
 }
@@ -912,6 +931,68 @@ input:user-invalid {
   opacity: 0;
   cursor: pointer;
   z-index: 2;
+}
+.photo-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--field-bg);
+}
+.photo-preview[hidden] {
+  display: none;
+}
+.photo-preview img {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  border-radius: 10px;
+  background: var(--track-bg);
+  object-fit: cover;
+}
+.photo-details {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.photo-details strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.photo-status {
+  min-height: 1.5em;
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: 13px;
+}
+.photo-status[data-state="success"] {
+  color: var(--success-ink);
+}
+.photo-status[data-state="error"] {
+  color: var(--error-ink);
+}
+.photo-remove {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.photo-remove:hover {
+  border-color: var(--brand);
+  background: var(--surface-hover);
 }
 .upload small {
   display: block;
@@ -1186,6 +1267,12 @@ input:user-invalid {
   }
   .upload {
     height: 140px;
+  }
+  .photo-preview {
+    flex-wrap: wrap;
+  }
+  .photo-remove {
+    width: 100%;
   }
   .nav-btn {
     min-width: 0;
