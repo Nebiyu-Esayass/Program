@@ -8,7 +8,7 @@ html {
   scroll-behavior: smooth;
 }
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --brand: #5b4bcb;
   --brand-dark: #4a3aa8;
   --brand-glow: rgba(91, 75, 203, 0.4);
@@ -380,15 +380,30 @@ main {
   font-size: 14.5px;
   transition: color 0.2s ease, gap 0.2s ease;
 }
+.demo-link:link,
+.demo-link:visited {
+  color: var(--brand);
+}
 .demo-link::after {
   content: "→";
   transition: transform 0.25s ease;
 }
-.demo-link:hover {
+.demo-link:hover,
+.demo-link:focus-visible {
   color: var(--accent-dark);
   gap: 14px;
 }
-.demo-link:hover::after {
+.demo-link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+}
+.demo-link:active {
+  color: var(--brand-dark);
+  gap: 12px;
+}
+.demo-link:hover::after,
+.demo-link:focus-visible::after {
   transform: translateX(4px);
 }
 .demo-notice {
@@ -631,7 +646,14 @@ label,
   stroke-linejoin: round;
   transition: all 0.25s ease;
 }
-.field-label:hover .field-icon {
+.field-label:hover .field-icon,
+.field-label:has(+ input:hover:not(:disabled)) .field-icon,
+.field-label:has(+ input:focus:not(:disabled)) .field-icon {
+  color: var(--accent);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 16px rgba(91, 75, 203, 0.14);
+}
+.fieldset-group:focus-within .field-icon {
   color: var(--accent);
   transform: translateY(-2px) scale(1.05);
   box-shadow: 0 6px 16px rgba(91, 75, 203, 0.14);
@@ -667,17 +689,17 @@ input[type="date"] {
   transition: all 0.25s ease;
   font-size: 15px;
 }
-input:not([type="radio"]):focus {
+input:not([type="radio"]):focus:not(:disabled) {
   border-color: var(--brand);
   box-shadow: 0 0 0 4px rgba(91, 75, 203, 0.12), 0 4px 14px rgba(91, 75, 203, 0.1);
   transform: translateY(-1px);
   background: var(--field-bg);
 }
-input:active:not([type="radio"]) {
+input:active:not([type="radio"]):not(:disabled) {
   border-color: var(--brand-dark);
   background: var(--field-bg);
 }
-input:hover:not(:focus) {
+input:hover:not(:focus):not(:disabled) {
   border-color: #c7d2fe;
 }
 input:not([type="radio"]):focus-visible,
@@ -735,11 +757,11 @@ input:user-invalid {
   outline-offset: 2px;
   animation: focus-glow 2.5s ease-in-out infinite;
 }
-.radio:hover {
+.radio:hover:not(:has(input:disabled)) {
   border-color: #c7d2fe;
   transform: translateY(-1px);
 }
-.radio:active {
+.radio:active:not(:has(input:disabled)) {
   transform: translateY(0);
 }
 .upload {

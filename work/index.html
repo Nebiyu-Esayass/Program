@@ -56,13 +56,13 @@
             <span class="demo-monogram">UI</span>
           </div>
           <div>
-            <h1>የምዝገባ ቅጽ ማሳያ</h1>
-            <p>Registration Form UI Demo</p>
+            <h1>የካናዳ የስራ ዕድል</h1>
+            <p>Canada Job Opportunity Program</p>
           </div>
         </div>
         <div class="header-badge">
           <svg aria-hidden="true"><use href="#icon-sparkle" /></svg>
-          <span>DEMO • Not an official service</span>
+          <span>የሥራና ክህሎት ሚኒስቴር</span>
         </div>
       </div>
     </header>
@@ -129,9 +129,13 @@
             aria-valuemin="0"
             aria-valuemax="3"
             aria-valuenow="0"
-            aria-valuetext="Step 1 of 4"
+            aria-valuetext="Demo step 1 of 4"
           >
-            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            <div
+              class="progress-fill"
+              id="progress-fill"
+              style="width: 0%"
+            ></div>
           </div>
           <div class="progress-steps">
             <div class="progress-step active" data-step="1" aria-current="step">
@@ -153,10 +157,7 @@
           </div>
         </div>
 
-        <form
-          id="application-form"
-          aria-busy="false"
-        >
+        <form id="application-form" aria-busy="false">
           <p class="required-note">
             Sample values only · All fields are disabled
           </p>
@@ -166,73 +167,80 @@
             <div class="step active" data-step="1">
               <div class="step-header">
                 <h3 class="step-title" tabindex="-1">Personal Details</h3>
-                <p class="step-desc">Your full name, gender, birth date, and place of birth.</p>
+                <p class="step-desc">
+                  Your full name, gender, birth date, and place of birth.
+                </p>
               </div>
               <div class="form-grid step-grid">
-            <div class="full">
-              <label class="field-label" for="name">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-person" />
-                </svg>
-                ሙሉ ስም
-              </label>
-              <input
-                id="name"
-                type="text"
-                value="Sample Applicant"
-                disabled
-              />
-            </div>
-            <div class="full">
-              <fieldset class="fieldset-group">
-                <legend class="fieldset-title field-label">
-                  <svg class="field-icon" aria-hidden="true">
-                    <use href="#icon-person" />
-                  </svg>
-                  ፆታ
-                </legend>
-                <div class="radios">
-                  <label class="radio"
-                    ><input type="radio" value="ወንድ" checked disabled />
-                    ወንድ</label
-                  >
-                  <label class="radio"
-                    ><input type="radio" value="ሴት" disabled /> ሴት</label
-                  >
+                <div class="full">
+                  <label class="field-label" for="name">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-person" />
+                    </svg>
+                    ሙሉ ስም
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    value="Sample Applicant"
+                    disabled
+                  />
                 </div>
-              </fieldset>
-            </div>
-            <div class="full">
-              <label class="field-label" for="birthday">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-calendar" />
-                </svg>
-                የትዉልድ ቀን ወር ዓመት
-              </label>
-              <input
-                id="birthday"
-                type="date"
-                value="2000-01-01"
-                disabled
-              />
-            </div>
-            <div class="full">
-              <label class="field-label" for="birthplace">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-pin" />
-                </svg>
-                የትዉልድ ቦታ
-              </label>
-              <input
-                id="birthplace"
-                type="text"
-                value="Example City"
-                disabled
-              />
-            </div>
+                <div class="full">
+                  <fieldset class="fieldset-group">
+                    <legend class="fieldset-title field-label">
+                      <svg class="field-icon" aria-hidden="true">
+                        <use href="#icon-person" />
+                      </svg>
+                      ፆታ
+                    </legend>
+                    <div class="radios">
+                      <label class="radio"
+                        ><input type="radio" value="ወንድ" checked disabled />
+                        <span>ወንድ</span></label
+                      >
+                      <label class="radio"
+                        ><input type="radio" value="ሴት" disabled />
+                        <span>ሴት</span></label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+                <div class="full">
+                  <label class="field-label" for="birthday">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-calendar" />
+                    </svg>
+                    የትዉልድ ቀን ወር ዓመት
+                  </label>
+                  <input
+                    id="birthday"
+                    type="date"
+                    value="2000-01-01"
+                    disabled
+                  />
+                </div>
+                <div class="full">
+                  <label class="field-label" for="birthplace">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-pin" />
+                    </svg>
+                    የትዉልድ ቦታ
+                  </label>
+                  <input
+                    id="birthplace"
+                    type="text"
+                    value="Example City"
+                    disabled
+                  />
+                </div>
               </div>
               <div class="step-nav">
-                <button type="button" class="nav-btn next-btn primary" data-from="1">
+                <button
+                  type="button"
+                  class="nav-btn next-btn primary"
+                  data-from="1"
+                >
                   Next →
                   <span class="nav-icon">›</span>
                 </button>
@@ -242,71 +250,67 @@
             <div class="step" data-step="2">
               <div class="step-header">
                 <h3 class="step-title" tabindex="-1">Location</h3>
-                <p class="step-desc">Where you live — region, zone, district, and house number.</p>
+                <p class="step-desc">
+                  Where you live — region, zone, district, and house number.
+                </p>
               </div>
               <div class="form-grid step-grid">
                 <div>
                   <label class="field-label" for="region">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-pin" />
-                </svg>
-                ክልል
-              </label>
-              <input
-                id="region"
-                type="text"
-                value="Example Region"
-                disabled
-              />
-            </div>
-            <div>
-              <label class="field-label" for="zone">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-pin" />
-                </svg>
-                ዞን
-              </label>
-              <input
-                id="zone"
-                type="text"
-                value="Example Zone"
-                disabled
-              />
-            </div>
-            <div class="full">
-              <label class="field-label" for="district">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-pin" />
-                </svg>
-                ወረዳ / ክፍለ ከተማ
-              </label>
-              <input
-                id="district"
-                type="text"
-                value="Example District"
-                disabled
-              />
-            </div>
-            <div class="full">
-              <label class="field-label" for="house">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-home" />
-                </svg>
-                የቤት ቁጥር
-              </label>
-              <input
-                id="house"
-                type="text"
-                value="Sample only"
-                disabled
-              />
-            </div>
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-pin" />
+                    </svg>
+                    ክልል
+                  </label>
+                  <input
+                    id="region"
+                    type="text"
+                    value="Example Region"
+                    disabled
+                  />
+                </div>
+                <div>
+                  <label class="field-label" for="zone">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-pin" />
+                    </svg>
+                    ዞን
+                  </label>
+                  <input id="zone" type="text" value="Example Zone" disabled />
+                </div>
+                <div class="full">
+                  <label class="field-label" for="district">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-pin" />
+                    </svg>
+                    ወረዳ / ክፍለ ከተማ
+                  </label>
+                  <input
+                    id="district"
+                    type="text"
+                    value="Example District"
+                    disabled
+                  />
+                </div>
+                <div class="full">
+                  <label class="field-label" for="house">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-home" />
+                    </svg>
+                    የቤት ቁጥር
+                  </label>
+                  <input id="house" type="text" value="Sample only" disabled />
+                </div>
               </div>
               <div class="step-nav">
                 <button type="button" class="nav-btn prev-btn" data-from="2">
                   <span class="nav-icon">‹</span> Previous
                 </button>
-                <button type="button" class="nav-btn next-btn primary" data-from="2">
+                <button
+                  type="button"
+                  class="nav-btn next-btn primary"
+                  data-from="2"
+                >
                   Next →
                   <span class="nav-icon">›</span>
                 </button>
@@ -321,41 +325,35 @@
               <div class="form-grid step-grid">
                 <div class="full">
                   <label class="field-label" for="phone">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-phone" />
-                </svg>
-                ስልክ ቁጥር
-              </label>
-              <input
-                id="phone"
-                type="tel"
-                value="0000000000"
-                disabled
-              />
-              <small class="field-help" id="phone-help"
-                >Sample value only; this is not a real phone number.</small
-              >
-            </div>
-            <div class="full">
-              <label class="field-label" for="identity">
-                <svg class="field-icon" aria-hidden="true">
-                  <use href="#icon-id" />
-                </svg>
-                ፓስፖርት / ዲጅታል መታወቂያ
-              </label>
-              <input
-                id="identity"
-                type="text"
-                value="DEMO-0000"
-                disabled
-              />
-            </div>
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-phone" />
+                    </svg>
+                    ስልክ ቁጥር
+                  </label>
+                  <input id="phone" type="tel" value="0000000000" disabled />
+                  <small class="field-help" id="phone-help"
+                    >Sample value only; this is not a real phone number.</small
+                  >
+                </div>
+                <div class="full">
+                  <label class="field-label" for="identity">
+                    <svg class="field-icon" aria-hidden="true">
+                      <use href="#icon-id" />
+                    </svg>
+                    ፓስፖርት / ዲጅታል መታወቂያ
+                  </label>
+                  <input id="identity" type="text" value="DEMO-0000" disabled />
+                </div>
               </div>
               <div class="step-nav">
                 <button type="button" class="nav-btn prev-btn" data-from="3">
                   <span class="nav-icon">‹</span> Previous
                 </button>
-                <button type="button" class="nav-btn next-btn primary" data-from="3">
+                <button
+                  type="button"
+                  class="nav-btn next-btn primary"
+                  data-from="3"
+                >
                   Next →
                   <span class="nav-icon">›</span>
                 </button>
@@ -365,7 +363,9 @@
             <div class="step" data-step="4">
               <div class="step-header">
                 <h3 class="step-title" tabindex="-1">Preview & Finish</h3>
-                <p class="step-desc">Review the sample screen. No application is submitted.</p>
+                <p class="step-desc">
+                  Review the sample screen. No application is submitted.
+                </p>
               </div>
               <div class="form-grid step-grid">
                 <div class="full">
@@ -395,10 +395,7 @@
                 <button type="button" class="nav-btn prev-btn" data-from="4">
                   <span class="nav-icon">‹</span> Previous
                 </button>
-                <button
-                  class="submit submit-final"
-                  type="submit"
-                >
+                <button class="submit submit-final" type="submit">
                   <span class="button-label">Finish demo</span>
                   <svg class="button-icon" aria-hidden="true">
                     <use href="#icon-arrow" />
@@ -409,7 +406,10 @@
           </div>
           <div class="form-skeleton" role="status" aria-live="polite">
             <p>Loading the demo preview. No information is being sent.</p>
-            <div class="skeleton-line skeleton-heading" aria-hidden="true"></div>
+            <div
+              class="skeleton-line skeleton-heading"
+              aria-hidden="true"
+            ></div>
             <div class="skeleton-line" aria-hidden="true"></div>
             <div class="skeleton-line skeleton-short" aria-hidden="true"></div>
             <div class="skeleton-upload" aria-hidden="true"></div>
@@ -427,7 +427,7 @@
       </section>
 
       <section class="legal">
-        <p>UI demo only • Not an official service • No information is stored</p>
+        <p>© 2026 የሥራና ክህሎት ሚኒስቴር • ሁሉም መረጃዎች በደህንነት ይጠበቃሉ</p>
       </section>
     </main>
     <script src="./Javascript/script.js" defer></script>
