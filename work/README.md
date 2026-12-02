@@ -79,6 +79,7 @@ sends only a random submission ID and timestamp by email.
 
    Generate the HMAC secret locally with `openssl rand -hex 32`. Supabase
    provides `SUPABASE_URL` to Edge Functions automatically.
+
 5. Keep `publicSubmissionsEnabled` set to `false` in
    `work/Javascript/script.js` and keep
    `PUBLIC_SUBMISSIONS_ENABLED=false` in Supabase. Publish the paused page to
