@@ -1,12 +1,11 @@
 const form = document.querySelector("#application-form");
-const formSections = form.querySelector(".form-sections");
-const submissionResult = document.querySelector("#submission-result");
-const completionTitle = submissionResult.querySelector("h3");
-const completionMessage = document.querySelector("#completion-message");
-const newSubmissionButton = document.querySelector("#new-submission");
 const submitButton = form.querySelector(".submit-final");
-const submitLabel = submitButton.querySelector(".button-label");
+const turnstileContainer = document.querySelector("#turnstile-container");
+const turnstileWidget = document.querySelector("#turnstile-widget");
+const submissionStatus = document.querySelector("#submission-status");
 const themeToggle = document.querySelector("#theme-toggle");
+const guideToggle = document.querySelector("#guide-toggle");
+const formGuide = document.querySelector("#form-guide");
 const photoDropzone = document.querySelector("#photo-dropzone");
 const photoInput = document.querySelector("#photo-file");
 const photoStatus = document.querySelector("#photo-status");
@@ -15,6 +14,12 @@ const photoPreviewImage = document.querySelector("#photo-preview-image");
 const photoFileName = document.querySelector("#photo-file-name");
 const removePhotoButton = document.querySelector("#remove-photo");
 const phoneInput = document.querySelector("#phone");
+const identityInput = document.querySelector("#identity");
+const languageToggle = document.querySelector("#language-toggle");
+const validationSummary = document.querySelector("#validation-summary");
+const validationMessage = document.querySelector("#validation-message");
+const validationJump = document.querySelector("#validation-jump");
+const photoFileSize = document.querySelector("#photo-file-size");
 const touchedFields = new Set();
 const allowedPhotoTypes = new Set([
   "image/jpeg",
@@ -23,25 +28,326 @@ const allowedPhotoTypes = new Set([
   "image/webp",
 ]);
 const maxPhotoSize = 5 * 1024 * 1024;
+const publicSubmissionsEnabled = false;
+const submissionEndpoint =
+  "https://nqlviedjctqgidbgehcn.supabase.co/functions/v1/submit-application";
+const supabasePublishableKey =
+  "sb_publishable_XdvYLADTdvy2iAGwvThOVw_RUh_OZSm";
 let selectedPhoto = null;
 let photoObjectUrl = null;
+let validationAttempted = false;
+let turnstileToken = "";
+let turnstileWidgetId = null;
+const registeredPhoneNumbers = new Set();
+const registeredIdentities = new Set();
+let currentLanguage = localStorage.getItem("language") === "en" ? "en" : "am";
+const englishText = new Map(
+  Object.entries({
+    "የካናዳ የስራ ዕድል": "Canada Work Opportunity",
+    "የካናዳ የሥራ ዕድል ፕሮግራም": "Canada Work Opportunity Program",
+    "የሥራና ክህሎት ሚኒስቴር": "Ministry of Labor and Skills",
+    "እንኳን በደህና መጡ": "Welcome",
+    "በቅድሚያ የማክበር ሰላምታችንን እያቀረብን የካናዳ መንግስት ባወጣው የስራ ዕድል መግለጫ መሰረት ብዛት ያለው የሰው ኃይል እንደሚያስፈልግ ያሳወቁ ሲሆን፣ በዚህ መሰረት የወጣውን የስራ ዕድል ተጠቃሚ ለመሆን ከዚህ በታች ያሉትን ጥያቄዎች በትክክል ሞልተው በመላክ ዕድሎን ይሞክሩ።":
+      "The Government of Canada has announced a need for a large workforce. Complete and submit the questions below to apply for the advertised opportunity.",
+    "ወደ የማመልከቻ ፎርም ይሂዱ": "Go to the application form",
+    "ወደ ማሳያው እንኳን በደህና መጡ": "Welcome to the demo",
+    "ይህ ለማሳያ ብቻ የተዘጋጀ የምዝገባ ቅጽ ነው። ከማንኛውም መንግሥት፣ ቀጣሪ ወይም የሥራ ፕሮግራም ጋር ግንኙነት የለውም።":
+      "This registration form is for demonstration purposes only. It is not affiliated with any government, employer, or work program.",
+    "ለማሳያ ብቻ፦": "Demo only:",
+    "የሚያስገቡት መረጃ በዚህ ገጽ ላይ ብቻ ይታያል፤ ወደ ሰርቨር አይላክም እና አይቀመጥም። እውነተኛ የግል መረጃ አያስገቡ።":
+      "Information you enter is shown only on this page; it is not sent to a server or saved. Do not enter real personal information.",
+    "ወደ ምዝገባ ቅጹ ይሂዱ": "Go to the registration form",
+    "የምዝገባ ቅጽ": "Registration form",
+    "የማመልከቻ ፎርም": "Application form",
+    መመሪያ: "Guide",
+    "ማሳያውን ለመሙላት ፈጣን ምክሮችን ይክፈቱ።":
+      "Open quick tips for completing this demo.",
+    "አጭር መመሪያ": "Quick guide",
+    "ለሙሉ ስም ቢያንስ ሁለት ፊደሎችን ይጠቀሙ።":
+      "Enter at least two letters for your full name.",
+    "ስልክ ቁጥሩን በ +251 91 234 5678 ቅርጽ ያስገቡ።":
+      "Use the phone format +251 91 234 5678.",
+    "ፎቶ አስፈላጊ ነው፤ JPG፣ PNG፣ GIF ወይም WEBP ይምረጡ።":
+      "A photo is required. Choose a JPG, PNG, GIF, or WEBP file.",
+    "ይህ ማሳያ ብቻ ነው፤ መረጃዎ አይላክም እና አይቀመጥም።":
+      "This is a demo only; your information is not sent or saved.",
+    "ሁሉም መስኮች አስፈላጊ ናቸው፤ ፎቶ መጫን አስፈላጊ ነው። ለማሳያ ብቻ · የሚያስገቡት መረጃ አይላክም ወይም አይቀመጥም":
+      "All fields, including the photo, are required. Demo only · Your information is not sent or saved.",
+    "ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ይሸብልሉ፣ ያስተካክሉና እንደገና ይሞክሩ።":
+      "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
+    "ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ያስተካክሉና እንደገና ይሞክሩ።":
+      "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
+    "ወደ መጀመሪያው ችግር ይሂዱ": "Go to the first field to fix",
+    "የግል መረጃ": "Personal information",
+    "ሙሉ ስምዎ፣ ጾታዎ፣ የትውልድ ቀንዎ እና የትውልድ ቦታዎ።":
+      "Your full name, gender, date of birth, and birthplace.",
+    "ሙሉ ስም": "Full name",
+    ጾታ: "Gender",
+    ወንድ: "Male",
+    ሴት: "Female",
+    "የትውልድ ቀን ወር ዓመት": "Date of birth",
+    "የትውልድ ቦታ": "Birthplace",
+    "ለምሳሌ፦ አዲስ አበባ": "For example: Addis Ababa",
+    "ለመፈለግ ይጻፉ ወይም ዝርዝሩን ያሸብልሉ፤ ከዝርዝሩ ውጭም መተየብ ይችላሉ።":
+      "Type to search or browse the list. You can also enter a different location.",
+    "የመኖሪያ አድራሻ": "Residential address",
+    "የሚኖሩበት ክልል፣ ዞን፣ ወረዳ እና የቤት ቁጥር።":
+      "Your region, zone, district, and house number.",
+    "ቦታ ለመፈለግ ይጻፉ ወይም ዝርዝሩን ያሸብልሉ፤ ከዝርዝሩ ውጭም መተየብ ይችላሉ።":
+      "Type to search or browse the list. You can also enter a different location.",
+    ክልል: "Region",
+    ዞን: "Zone",
+    "ወረዳ / ክፍለ ከተማ": "District / Sub-city",
+    "የቤት ቁጥር": "House number",
+    "ለምሳሌ፦ ቤት ቁጥር 12": "For example: House no. 12",
+    "ቤት ቁጥርዎን ያስገቡ": "Enter your house number",
+    "ስልክ እና መታወቂያ": "Phone and identification",
+    "የስልክ ቁጥር እና ፓስፖርት / ዲጂታል መታወቂያ።":
+      "Phone number and passport or digital ID.",
+    "ስልክ ቁጥር": "Phone number",
+    "ቅርጽ፦ +251 91 234 5678። የማሳያ ቁጥር ብቻ ይጠቀሙ፤ እውነተኛ የስልክ ቁጥር አያስገቡ።":
+      "Format: +251 91 234 5678. Use a demo number only; do not enter a real phone number.",
+    "ፓስፖርት / ዲጂታል መታወቂያ": "Passport / digital ID",
+    "ለምሳሌ፦ ማሳያ-0000": "For example: DEMO-0000",
+    "ማሳያው እና ማጠናቀቂያ": "Demo and completion",
+    "የማሳያ ገጹን ይመልከቱ። ምንም ማመልከቻ አይላክም።":
+      "Preview the demo. No application will be submitted.",
+    "ጉርድ ፎቶ": "Passport-size photo",
+    "ፎቶ መጫኛ (አስፈላጊ)": "Photo upload (required)",
+    "ፎቶውን እዚህ ይጎትቱ ወይም ለመምረጥ ይጫኑ": "Drag a photo here or click to choose",
+    "JPG፣ PNG፣ GIF ወይም WEBP": "JPG, PNG, GIF, or WEBP",
+    "ፎቶው በአሳሹ ውስጥ ብቻ ይታያል፤ ወደ ሰርቨር አይላክም።":
+      "The photo is previewed only in your browser and is not uploaded.",
+    "ምንም ፎቶ አልተመረጠም።": "No photo selected.",
+    "የማሳያ ቅድመ እይታ · ፎቶው አልተላከም": "Demo preview · photo not uploaded",
+    "ፎቶውን አስወግድ": "Remove photo",
+    "ፎርሙን ይላኩ": "Submit form",
+    "ማሳያውን አጠናቅቅ": "Complete demo",
+    "የማሳያ ቅድመ እይታው በመጫን ላይ ነው። ምንም መረጃ አይላክም።":
+      "Loading the demo preview. No information is being sent.",
+    "ማመልከቻው ተጠናቋል": "Demo complete",
+    "ማሳያው ተጠናቋል። ምንም መረጃ አልተላከም ወይም አልተቀመጠም።":
+      "The demo is complete. No information was sent or saved.",
+    "ማሳያውን እንደገና ጀምር": "Start the demo again",
+    "አዲስ ማመልከቻ ለማስገባት": "Start a new demo",
+    "ማመልከቻ አጠናቅቅ": "Complete",
+    "ማመልከቻው በመጫን ላይ ነው": "Submitting…",
+    "© 2026 የሥራና ክህሎት ሚኒስቴር • ሁሉም መረጃዎች በደህንነት ይጠበቃሉ":
+      "© 2026 Ministry of Labor and Skills • All information is protected",
+  }),
+);
+const englishAttributes = new Map(
+  Object.entries({
+    "የካናዳ ባንዲራ": "Canadian flag",
+    "ወደ ጨለማ ሁነታ ቀይር": "Switch to dark mode",
+    "ወደ ብርሃን ሁነታ ቀይር": "Switch to light mode",
+    "የፈጣን መመሪያውን ክፈት": "Open the quick guide",
+    "ሙሉ ስምዎን ያስገቡ": "Enter your full name",
+    "ሁለት ወይም ከዚያ በላይ ፊደሎች፣ ክፍተት፣ ወይም ሰረዝ ያስገቡ።":
+      "Enter at least two letters. Spaces and hyphens are allowed.",
+    "የማሳያ ፎቶ ይምረጡ": "Choose a demo photo",
+    "የተመረጠው የማሳያ ፎቶ": "Selected demo photo",
+    "ፊደሎች እና ክፍተት ብቻ ይጠቀሙ።": "Use letters and spaces only.",
+    "የትውልድ ቦታዎን ያስገቡ": "Enter your birthplace",
+    "ፊደላትን ብቻ ይጠቀሙ።": "Use letters only.",
+    "ክልልዎን ያስገቡ": "Enter your region",
+    "ዞንዎን ያስገቡ": "Enter your zone",
+    "ወረዳዎን ያስገቡ": "Enter your district",
+    "ቤት ቁጥርዎን ያስገቡ": "Enter your house number",
+    "ፊደሎችን፣ ክፍተትን ወይም - / , . ብቻ ይጠቀሙ።":
+      "Use letters, spaces, or - / , . only.",
+    "ፊደሎችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።":
+      "Use letters, spaces, or - / , .",
+    "ቁጥር ብቻ ይጠቀሙ።": "Use numbers only.",
+    "የኢትዮጵያ ቁጥር ይጠቀሙ፤ ለምሳሌ +251 91 234 5678።":
+      "Use an Ethiopian phone number, for example +251 91 234 5678.",
+    "ቁጥሮችን ብቻ ይጠቀሙ።": "Use numbers only.",
+    "የኢትዮጵያ ቁጥር ቅርጽ ይጠቀሙ፤ ለምሳሌ +251 91 234 5678።":
+      "Use an Ethiopian phone number, for example +251 91 234 5678.",
+    "ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።":
+      "Use letters, numbers, spaces, or - / , .",
+    "የቤት ቁጥር ወይም ፊደል፣ ቁጥር እና - / # ያስገቡ።":
+      "Enter a house number or use letters, numbers, and - / #.",
+    "ፊደሎችን፣ ቁጥሮችን፣ ክፍተትን፣ / ወይም - ያስገቡ።":
+      "Use letters, numbers, spaces, /, or -.",
+    "የማሳያ መታወቂያ ያስገቡ": "Enter a demo ID",
+    "ለምሳሌ፦ ቤት ቁጥር 12": "For example: House no. 12",
+    "ለምሳሌ፦ ማሳያ-0000": "For example: DEMO-0000",
+    "ወንድ": "Male",
+    "ሴት": "Female",
+    "አዲስ አበባ": "Addis Ababa",
+    "አዳማ": "Adama",
+    "ባህር ዳር": "Bahir Dar",
+    "ድሬዳዋ": "Dire Dawa",
+    "ጎንደር": "Gondar",
+    "ሐዋሳ": "Hawassa",
+    "ጅማ": "Jimma",
+    "መቀሌ": "Mekelle",
+    "ወላይታ ሶዶ": "Wolaita Sodo",
+    "አፋር": "Afar",
+    "አማራ": "Amhara",
+    "ቤንሻንጉል ጉሙዝ": "Benishangul-Gumuz",
+    "ጋምቤላ": "Gambella",
+    "ሐረሪ": "Harari",
+    "ኦሮሚያ": "Oromia",
+    "ሶማሌ": "Somali",
+    "ሲዳማ": "Sidama",
+    "ደቡብ ኢትዮጵያ": "South Ethiopia",
+    "ደቡብ ምዕራብ ኢትዮጵያ": "South West Ethiopia",
+    "ትግራይ": "Tigray",
+    "ማዕከላዊ ኢትዮጵያ": "Central Ethiopia",
+    "ሰሜን ሸዋ": "North Shewa",
+    "ምስራቅ ሸዋ": "East Shewa",
+    "ምዕራብ ጎጃም": "West Gojjam",
+    "ምስራቅ ጎጃም": "East Gojjam",
+    "ሰሜን ጎንደር": "North Gondar",
+    "ደቡብ ወሎ": "South Wollo",
+    "ቦሌ": "Bole",
+    "ቂርቆስ": "Kirkos",
+    "አዲስ ከተማ": "Addis Ketema",
+    "አራዳ": "Arada",
+    "ልደታ": "Lideta",
+  }),
+);
+const staticTextNodes = [];
+const staticAttributes = [];
+const textWalker = document.createTreeWalker(
+  document.body,
+  NodeFilter.SHOW_TEXT,
+);
+while (textWalker.nextNode()) {
+  const node = textWalker.currentNode;
+  if (!node.parentElement.closest("#language-toggle")) {
+    staticTextNodes.push({ node, original: node.nodeValue });
+  }
+}
+document
+  .querySelectorAll(
+    "[placeholder], [title], [aria-label], [alt], option[value], input[type='radio'][value]",
+  )
+  .forEach((element) => {
+    staticAttributes.push({
+      element,
+      values: ["placeholder", "title", "aria-label", "alt", "value"]
+        .filter((name) => element.hasAttribute(name))
+        .map((name) => [name, element.getAttribute(name)]),
+    });
+  });
+let photoStatusCopy = {
+  am: "ምንም ፎቶ አልተመረጠም።",
+  en: "No photo selected.",
+  state: "",
+};
+const setPhotoStatus = (amharic, english, state = "") => {
+  photoStatusCopy = { am: amharic, en: english, state };
+  photoStatus.textContent = translate(amharic, english);
+  if (state) photoStatus.dataset.state = state;
+  else photoStatus.removeAttribute("data-state");
+};
 const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
   ? "dark"
   : "light";
 let currentTheme = localStorage.getItem("theme") || preferredTheme;
 
+const translate = (amharic, english) =>
+  currentLanguage === "en" ? english : amharic;
+
+const normalizePhone = (value) => value.replace(/\D/g, "");
+const normalizeIdentity = (value) => value.trim();
+const updateDuplicateValidity = () => {
+  const phone = normalizePhone(phoneInput.value);
+  const identity = normalizeIdentity(identityInput.value);
+  phoneInput.setCustomValidity(
+    phone && registeredPhoneNumbers.has(phone)
+      ? translate(
+          "ይህ ስልክ ቁጥር በዚህ ማሳያ ውስጥ ቀድሞ ተመዝግቧል። ሌላ የማሳያ ቁጥር ያስገቡ።",
+          "This phone number is already registered in this demo. Enter a different demo number.",
+        )
+      : "",
+  );
+  identityInput.setCustomValidity(
+    identity && registeredIdentities.has(identity)
+      ? translate(
+          "ይህ መታወቂያ በዚህ ማሳያ ውስጥ ቀድሞ ተመዝግቧል። ሌላ የማሳያ መታወቂያ ያስገቡ።",
+          "This ID is already registered in this demo. Enter a different demo ID.",
+        )
+      : "",
+  );
+};
+
+const applyLanguage = (language) => {
+  currentLanguage = language;
+  document.documentElement.lang = language;
+
+  staticTextNodes.forEach(({ node, original }) => {
+    const normalized = original.trim().replace(/\s+/g, " ");
+    const translation = englishText.get(normalized);
+    if (translation === undefined) return;
+    const leading = original.match(/^\s*/)[0];
+    const trailing = original.match(/\s*$/)[0];
+    node.nodeValue =
+      language === "en" ? `${leading}${translation}${trailing}` : original;
+  });
+
+  staticAttributes.forEach(({ element, values }) => {
+    values.forEach(([name, original]) => {
+      if (language === "en") {
+        element.setAttribute(name, englishAttributes.get(original) ?? original);
+      } else {
+        element.setAttribute(name, original);
+      }
+    });
+  });
+
+  languageToggle.textContent = language === "en" ? "አማርኛ" : "English";
+  languageToggle.setAttribute(
+    "aria-label",
+    language === "en" ? "ገጹን ወደ አማርኛ ቀይር" : "Switch page language to English",
+  );
+  languageToggle.title =
+    language === "en" ? "ገጹን ወደ አማርኛ ቀይር" : "Switch page language to English";
+  photoStatus.textContent = translate(photoStatusCopy.am, photoStatusCopy.en);
+  if (photoStatusCopy.state) photoStatus.dataset.state = photoStatusCopy.state;
+  if (!validationSummary.hidden) {
+    validationMessage.textContent = translate(
+      "ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ይሸብልሉ፣ ያስተካክሉና እንደገና ይሞክሩ።",
+      "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
+    );
+  }
+  document.title =
+    language === "en"
+      ? "Canada Work Opportunity Program | Demo"
+      : "የካናዳ የሥራ ዕድል ፕሮግራም | ማሳያ";
+  localStorage.setItem("language", language);
+  applyTheme(currentTheme);
+};
+
 const applyTheme = (theme) => {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   const isDark = theme === "dark";
-  const label = isDark
-    ? "ወደ ብርሃን ሁነታ ቀይር"
-    : "ወደ ጨለማ ሁነታ ቀይር";
+  const label =
+    currentLanguage === "en"
+      ? isDark
+        ? "Switch to light mode"
+        : "Switch to dark mode"
+      : isDark
+        ? "ወደ ብርሃን ሁነታ ቀይር"
+        : "ወደ ጨለማ ሁነታ ቀይር";
   themeToggle.setAttribute("aria-label", label);
   themeToggle.title = label;
 };
 
-applyTheme(currentTheme);
+applyLanguage(currentLanguage);
+
+languageToggle.addEventListener("click", () => {
+  applyLanguage(currentLanguage === "en" ? "am" : "en");
+  updateDuplicateValidity();
+  form.querySelectorAll("input").forEach((input) => {
+    if (touchedFields.has(getFieldKey(input))) updateFieldValidation(input);
+  });
+  refreshValidationSummary();
+});
 
 themeToggle.addEventListener("click", () => {
   currentTheme = currentTheme === "dark" ? "light" : "dark";
@@ -49,22 +355,34 @@ themeToggle.addEventListener("click", () => {
   applyTheme(currentTheme);
 });
 
-const showPhotoError = (message) => {
-  photoInput.value = "";
-  photoStatus.textContent = message;
-  photoStatus.dataset.state = "error";
+if (guideToggle && formGuide) {
+  guideToggle.addEventListener("click", () => {
+    const isExpanded = guideToggle.getAttribute("aria-expanded") === "true";
+    guideToggle.setAttribute("aria-expanded", String(!isExpanded));
+    formGuide.hidden = isExpanded;
+  });
+}
+
+const showPhotoError = (amharic, english) => {
+  clearPhoto();
+  setPhotoStatus(amharic, english, "error");
   photoInput.setAttribute("aria-invalid", "true");
   photoDropzone.classList.add("is-invalid");
 };
 
+const formatFileSize = (size) =>
+  size < 1024
+    ? `${size} B`
+    : size < 1024 * 1024
+      ? `${Math.round(size / 1024)} KB`
+      : `${(size / (1024 * 1024)).toFixed(1)} MB`;
+
 const choosePhoto = (file) => {
   if (!allowedPhotoTypes.has(file.type)) {
-    showPhotoError("የሚደገፉት JPG፣ PNG፣ GIF እና WEBP ፎቶዎች ብቻ ናቸው።");
-    return;
-  }
-
-  if (file.size > maxPhotoSize) {
-    showPhotoError("ፎቶው ከ5 ሜባ መብለጥ የለበትም።");
+    showPhotoError(
+      "የሚደገፉት JPG፣ PNG፣ GIF እና WEBP ፎቶዎች ብቻ ናቸው።",
+      "Only JPG, PNG, GIF, and WEBP photos are supported.",
+    );
     return;
   }
 
@@ -73,9 +391,13 @@ const choosePhoto = (file) => {
   selectedPhoto = file;
   photoPreviewImage.src = photoObjectUrl;
   photoFileName.textContent = file.name;
+  photoFileSize.textContent = formatFileSize(file.size);
   photoPreview.hidden = false;
-  photoStatus.textContent = "ፎቶው ተመርጧል። በአሳሹ ውስጥ ብቻ ይታያል።";
-  photoStatus.dataset.state = "success";
+  setPhotoStatus(
+    "ፎቶው ተመርጧል።",
+    "Photo selected. It is previewed only in your browser.",
+    "success",
+  );
   photoInput.removeAttribute("aria-invalid");
   photoDropzone.classList.remove("is-invalid");
 };
@@ -87,9 +409,9 @@ const clearPhoto = () => {
   photoInput.value = "";
   photoPreviewImage.removeAttribute("src");
   photoFileName.textContent = "";
+  photoFileSize.textContent = "";
   photoPreview.hidden = true;
-  photoStatus.textContent = "ምንም ፎቶ አልተመረጠም።";
-  photoStatus.removeAttribute("data-state");
+  setPhotoStatus("ምንም ፎቶ አልተመረጠም።", "No photo selected.");
   photoInput.removeAttribute("aria-invalid");
   photoDropzone.classList.remove("is-invalid", "dragging");
 };
@@ -97,13 +419,29 @@ const clearPhoto = () => {
 const getFieldKey = (input) => (input.type === "radio" ? input.name : input.id);
 
 const getFieldError = (input) => {
-  if (input.type === "radio") return "እባክዎ አንዱን ይምረጡ።";
-  if (input.validity.valueMissing) return "ይህን መስክ ይሙሉ።";
+  if (input.type === "radio") {
+    return translate("እባክዎ አንዱን ይምረጡ።", "Please select an option.");
+  }
+  if (input.validity.customError) {
+    return input.validationMessage;
+  }
+  if (input.type === "file" && input.validity.valueMissing) {
+    return translate("እባክዎ ፎቶ ይምረጡ።", "Please choose a photo.");
+  }
+  if (input.validity.valueMissing) {
+    return translate("ይህን መስክ ይሙሉ።", "This field is required.");
+  }
   if (input.validity.patternMismatch) {
-    return input.title || "የገቡትን መረጃ ቅርጽ ያረጋግጡ።";
+    return (
+      input.title ||
+      translate(
+        "የገቡትን መረጃ ቅርጽ ያረጋግጡ።",
+        "Please check the format of your entry.",
+      )
+    );
   }
   if (input.validity.badInput || input.validity.typeMismatch) {
-    return "ትክክለኛ ቅርጽ ያስገቡ።";
+    return translate("ትክክለኛ ቅርጽ ያስገቡ።", "Enter a valid format.");
   }
   return "";
 };
@@ -130,8 +468,44 @@ const updateFieldValidation = (input) => {
       field.classList.add("is-valid");
     }
   });
+  if (input === photoInput) {
+    photoDropzone.classList.toggle("is-invalid", isInvalid);
+  }
   error.textContent = isInvalid ? getFieldError(input) : "";
 };
+
+const updatePhotoValidation = () => {
+  touchedFields.add(getFieldKey(photoInput));
+  updateFieldValidation(photoInput);
+  refreshValidationSummary();
+};
+
+const refreshValidationSummary = () => {
+  if (!validationAttempted) {
+    validationSummary.hidden = true;
+    return;
+  }
+  const hasInvalidInput = [
+    ...form.querySelectorAll("input"),
+  ].some((input) => !input.validity.valid);
+  validationSummary.hidden = !hasInvalidInput;
+  if (hasInvalidInput) {
+    validationMessage.textContent = translate(
+      "ማመልከቻው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ይሸብልሉ፣ ያስተካክሉና እንደገና ይሞክሩ።",
+      "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
+    );
+  }
+};
+
+validationJump.addEventListener("click", () => {
+  const firstInvalidInput = [
+    ...form.querySelectorAll("input"),
+  ].find((input) => !input.validity.valid);
+  if (!firstInvalidInput) return;
+
+  firstInvalidInput.scrollIntoView({ block: "center", behavior: "auto" });
+  firstInvalidInput.focus({ preventScroll: true });
+});
 
 const formatPhoneNumber = (value) => {
   const trimmedValue = value.trim();
@@ -163,7 +537,8 @@ phoneInput.addEventListener("input", () => {
     .replace(/\D/g, "").length;
   const digits = previousValue.replace(/\D/g, "");
   const hasCountryCode = /^\+?251/.test(previousValue.trim());
-  const hasLocalPrefix = !hasCountryCode && digits.startsWith("0") && digits.length > 1;
+  const hasLocalPrefix =
+    !hasCountryCode && digits.startsWith("0") && digits.length > 1;
   const localPrefixBeforeCursor =
     hasLocalPrefix &&
     previousValue.slice(0, cursorPosition).replace(/\D/g, "").startsWith("0");
@@ -194,25 +569,35 @@ phoneInput.addEventListener("input", () => {
 form.addEventListener(
   "blur",
   (event) => {
-    if (!(event.target instanceof HTMLInputElement) || event.target.type === "file") {
+    if (
+      !(event.target instanceof HTMLInputElement) ||
+      event.target.type === "file"
+    ) {
       return;
     }
     touchedFields.add(getFieldKey(event.target));
     updateFieldValidation(event.target);
+    refreshValidationSummary();
   },
   true,
 );
 
 form.addEventListener("input", (event) => {
   if (event.target instanceof HTMLInputElement) {
+    updateDuplicateValidity();
     updateFieldValidation(event.target);
+    refreshValidationSummary();
   }
 });
 
 form.addEventListener("change", (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.type === "radio") {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.type === "radio"
+  ) {
     touchedFields.add(getFieldKey(event.target));
     updateFieldValidation(event.target);
+    refreshValidationSummary();
   }
 });
 
@@ -220,8 +605,11 @@ form.addEventListener(
   "invalid",
   (event) => {
     if (!(event.target instanceof HTMLInputElement)) return;
+    validationAttempted = true;
     touchedFields.add(getFieldKey(event.target));
     updateFieldValidation(event.target);
+    validationSummary.hidden = false;
+    refreshValidationSummary();
   },
   true,
 );
@@ -229,6 +617,7 @@ form.addEventListener(
 photoInput.addEventListener("change", () => {
   const [file] = photoInput.files;
   if (file) choosePhoto(file);
+  updatePhotoValidation();
 });
 
 photoDropzone.addEventListener("dragover", (event) => {
@@ -244,45 +633,148 @@ photoDropzone.addEventListener("drop", (event) => {
   event.preventDefault();
   photoDropzone.classList.remove("dragging");
   const [file] = event.dataTransfer.files;
-  if (file) choosePhoto(file);
+  if (file) {
+    choosePhoto(file);
+    updatePhotoValidation();
+  }
 });
 
-removePhotoButton.addEventListener("click", clearPhoto);
+removePhotoButton.addEventListener("click", () => {
+  clearPhoto();
+  updatePhotoValidation();
+});
+
+const setSubmissionStatus = (amharic, english) => {
+  submissionStatus.textContent = translate(amharic, english);
+  submissionStatus.hidden = false;
+};
+
+const loadTurnstile = () =>
+  new Promise((resolve, reject) => {
+    if (window.turnstile) {
+      resolve();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Could not load Cloudflare Turnstile."));
+    document.head.append(script);
+  });
+
+const enableAfterTurnstile = async () => {
+  if (!publicSubmissionsEnabled) return;
+
+  const siteKey = turnstileWidget.dataset.sitekey;
+  if (!siteKey || siteKey.startsWith("REPLACE_WITH_")) {
+    setSubmissionStatus(
+      "የማረጋገጫ ቁልፉ አልተዋቀረም።",
+      "Turnstile site key is not configured.",
+    );
+    return;
+  }
+
+  form.inert = false;
+  form.setAttribute("aria-disabled", "false");
+  turnstileContainer.hidden = false;
+
+  try {
+    await loadTurnstile();
+    turnstileWidgetId = window.turnstile.render(turnstileWidget, {
+      sitekey: siteKey,
+      action: "application_submit",
+      callback: (token) => {
+        turnstileToken = token;
+        submitButton.disabled = false;
+      },
+      "expired-callback": () => {
+        turnstileToken = "";
+        submitButton.disabled = true;
+      },
+      "error-callback": () => {
+        turnstileToken = "";
+        submitButton.disabled = true;
+        setSubmissionStatus(
+          "የማረጋገጫ ሙከራው አልተሳካም።",
+          "Turnstile verification failed. Please try again.",
+        );
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    setSubmissionStatus(
+      "የማረጋገጫ አገልግሎቱ አልተጫነም።",
+      "Turnstile could not be loaded.",
+    );
+  }
+};
+
+enableAfterTurnstile();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!publicSubmissionsEnabled || !turnstileToken || !selectedPhoto) return;
+
+  const payload = {
+    name: document.querySelector("#name").value.trim(),
+    gender: form.elements.gender?.value || "",
+    birthday: document.querySelector("#birthday").value,
+    birthplace: document.querySelector("#birthplace").value.trim(),
+    region: document.querySelector("#region").value.trim(),
+    zone: document.querySelector("#zone").value.trim(),
+    district: document.querySelector("#district").value.trim(),
+    house: document.querySelector("#house").value.trim(),
+    phone: phoneInput.value.trim(),
+    identity: identityInput.value.trim(),
+    turnstileToken,
+  };
+  const request = new FormData();
+  request.append("submission", JSON.stringify(payload));
+  request.append("photo", selectedPhoto, selectedPhoto.name);
 
   submitButton.disabled = true;
-  submitLabel.textContent = "ማሳያው በመጫን ላይ…";
   form.setAttribute("aria-busy", "true");
-  formSections.inert = true;
+  setSubmissionStatus("በመላክ ላይ…", "Submitting securely…");
 
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  try {
+    const response = await fetch(submissionEndpoint, {
+      method: "POST",
+      headers: { apikey: supabasePublishableKey },
+      body: request,
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || "Submission was rejected.");
+    }
 
-  completionMessage.textContent = selectedPhoto
-    ? "ማሳያው ተጠናቋል። ፎቶው በአሳሹ ውስጥ ብቻ ታይቷል፤ ምንም መረጃ አልተላከም ወይም አልተቀመጠም።"
-    : "ማሳያው ተጠናቋል። ፎቶ አልተመረጠም። ምንም መረጃ አልተላከም ወይም አልተቀመጠም።";
-  form.classList.add("is-complete");
-  submissionResult.hidden = false;
-  completionTitle.focus();
-
-  submitButton.disabled = false;
-  form.setAttribute("aria-busy", "false");
-  submitLabel.textContent = "ማሳያውን አጠናቅቅ";
-});
-
-newSubmissionButton.addEventListener("click", () => {
-  form.classList.remove("is-complete");
-  submissionResult.hidden = true;
-  formSections.inert = false;
-  form.reset();
-  touchedFields.clear();
-  form.querySelectorAll("input.is-valid, input[aria-invalid]").forEach((input) => {
-    input.classList.remove("is-valid");
-    input.removeAttribute("aria-invalid");
-  });
-  form.querySelectorAll(".field-error").forEach((error) => {
-    error.textContent = "";
-  });
-  clearPhoto();
+    setSubmissionStatus(
+      result.notificationSent
+        ? "ማመልከቻው ተቀምጧል።"
+        : "ማመልከቻው ተቀምጧል፤ የኢሜይል ማሳወቂያው አልተላከም።",
+      result.notificationSent
+        ? "Application saved."
+        : "Application saved, but the email notification could not be sent.",
+    );
+    form.reset();
+    clearPhoto();
+    validationSummary.hidden = true;
+    touchedFields.clear();
+  } catch (error) {
+    console.error("Submission failed.", error);
+    setSubmissionStatus(
+      "ማመልከቻው አልተቀበለም። እባክዎ በኋላ እንደገና ይሞክሩ።",
+      error instanceof Error ? error.message : "Submission failed. Try again later.",
+    );
+  } finally {
+    form.setAttribute("aria-busy", "false");
+    turnstileToken = "";
+    if (turnstileWidgetId !== null) {
+      window.turnstile.reset(turnstileWidgetId);
+    }
+    submitButton.disabled = true;
+  }
 });
