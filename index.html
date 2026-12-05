@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Work-Opportunity</title>
-    <link rel="stylesheet" href="./Style/styles.css" />
+    <title>የካናዳ የሥራ ዕድል ማመልከቻ</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">ወደ ዋናው ይዘት ይሂዱ</a>
     <svg class="icon-definitions" aria-hidden="true" focusable="false">
       <symbol id="icon-sparkle" viewBox="0 0 24 24">
         <path
@@ -54,7 +55,6 @@
         <div class="brand">
           <div
             class="flag"
-            aria-label="የካናዳ ባንዲራ"
             style="
               width: 36px;
               height: 24px;
@@ -98,8 +98,9 @@
             type="button"
             class="language-toggle"
             id="language-toggle"
-            aria-label="Switch page language to English"
-            title="Switch page language to English"
+            lang="am"
+            aria-label="ወደ እንግሊዝኛ ቋንቋ ቀይር"
+            title="ወደ እንግሊዝኛ ቋንቋ ቀይር"
           >
             English
           </button>
@@ -134,7 +135,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="panel intro">
         <h2>
           <span class="heading-icon" aria-hidden="true">
@@ -186,18 +187,29 @@
         </h2>
 
         <p class="demo-notice" role="status">
-          የማመልከቻ ማስገባት ለጊዜው ተዘግቷል / Public submissions are temporarily paused
-          while privacy and authorization safeguards are reviewed.
+          <span id="submission-notice-primary" lang="am"
+            >የማመልከቻ ማስገባት ለጊዜው ተዘግቷል</span
+          >
+          <span id="submission-notice-secondary" lang="en">
+            / Public submissions are temporarily paused while privacy and
+            authorization safeguards are reviewed.</span
+          >
         </p>
         <form
           id="application-form"
           aria-busy="false"
           aria-disabled="true"
-          autocomplete="off"
           inert
         >
+          <p
+            id="validation-alert"
+            class="visually-hidden"
+            role="alert"
+            aria-live="assertive"
+            aria-atomic="true"
+          ></p>
           <div class="validation-summary" id="validation-summary" hidden>
-            <p id="validation-message" role="alert">
+            <p id="validation-message">
               ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ
               የተጠቆሙት መስኮች ያስተካክሉና እንደገና ይሞክሩ።
             </p>
@@ -227,6 +239,7 @@
                     pattern="\p{L}(?:[\p{L}\p{M} ]{1,59})"
                     title="ፊደሎች እና ክፍተት ብቻ ይጠቀሙ።"
                     maxlength="60"
+                    autocomplete="name"
                     required
                     aria-describedby="name-error"
                   />
@@ -250,12 +263,18 @@
                           type="radio"
                           name="gender"
                           value="ወንድ"
+                          aria-describedby="gender-error"
                           required
                         />
                         <span>ወንድ</span></label
                       >
                       <label class="radio">
-                        <input type="radio" name="gender" value="ሴት" />
+                        <input
+                          type="radio"
+                          name="gender"
+                          value="ሴት"
+                          aria-describedby="gender-error"
+                        />
                         <span>ሴት</span></label
                       >
                     </div>
@@ -276,6 +295,7 @@
                   <input
                     id="birthday"
                     type="date"
+                    autocomplete="bday"
                     required
                     aria-describedby="birthday-error"
                   />
@@ -303,6 +323,9 @@
                     list="birthplace-options"
                     aria-describedby="birthplace-help birthplace-error"
                   />
+                  <small class="field-help" id="birthplace-help">
+                    የትውልድ ቦታዎን ይፃፉ ወይም ከዝርዝር ይምረጡ።
+                  </small>
 
                   <small
                     class="field-error"
@@ -332,10 +355,14 @@
                     pattern="[\p{L}\p{M}][\p{L}\p{M} .,\u0027\u2019\u002F\-]{1,79}"
                     title="ፊደሎችን፣ ክፍተትን ወይም - / , . ብቻ ይጠቀሙ።"
                     maxlength="80"
+                    autocomplete="address-level1"
                     required
                     list="region-options"
                     aria-describedby="location-help region-error"
                   />
+                  <small class="field-help" id="location-help">
+                    ክልልዎን ይፃፉ ወይም ከዝርዝር ይምረጡ።
+                  </small>
                   <small
                     class="field-error"
                     id="region-error"
@@ -356,6 +383,7 @@
                     pattern="[\p{L}\p{M}][\p{L}\p{M} .,\u0027\u2019\u002F\-]{1,79}"
                     title="ፊደሎችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
                     maxlength="80"
+                    autocomplete="address-level2"
                     required
                     list="zone-options"
                     aria-describedby="location-help zone-error"
@@ -380,6 +408,7 @@
                     pattern="[\p{L}\p{M}][\p{L}\p{M} .,\u0027\u2019\u002F\-]{1,79}"
                     title="ፊደሎችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።"
                     maxlength="80"
+                    autocomplete="address-level3"
                     required
                     list="district-options"
                     aria-describedby="location-help district-error"
@@ -404,6 +433,7 @@
                     pattern="[0-9]{1,30}"
                     title="ቁጥር ብቻ ይጠቀሙ።"
                     maxlength="30"
+                    autocomplete="street-address"
                     required
                     aria-describedby="house-error"
                   />
@@ -436,9 +466,13 @@
                     title="የኢትዮጵያ ቁጥር ይጠቀሙ፤ ለምሳሌ +251 91 234 5678።"
                     maxlength="16"
                     inputmode="tel"
+                    autocomplete="tel"
                     required
                     aria-describedby="phone-help phone-error"
                   />
+                  <small class="field-help" id="phone-help">
+                    ቅርጽ፦ +251 91 234 5678
+                  </small>
 
                   <small
                     class="field-error"
@@ -507,14 +541,13 @@
                         type="file"
                         accept="image/jpeg,image/png,image/gif,image/webp"
                         required
-                        aria-label="የማሳያ ፎቶ ይምረጡ"
                         aria-describedby="photo-file-error photo-help photo-status"
                       />
                     </label>
                     <div class="photo-preview" id="photo-preview" hidden>
                       <img id="photo-preview-image" alt="የተመረጠው የማሳያ ፎቶ" />
                       <div class="photo-details">
-                        <strong id="photo-file-name"></strong>
+                        <strong id="photo-file-name" dir="auto"></strong>
                         <span id="photo-file-size"></span>
                       </div>
                       <button
@@ -581,7 +614,6 @@
             <option value="ምስራቅ ሸዋ"></option>
             <option value="ምዕራብ ጎጃም"></option>
             <option value="ምስራቅ ጎጃም"></option>
-            test
             <option value="ሰሜን ጎንደር"></option>
             <option value="ደቡብ ወሎ"></option>
           </datalist>
@@ -598,7 +630,12 @@
               data-sitekey="0x4AAAAAAGcezf67R4B7Wc4_"
             ></div>
           </div>
-          <p id="submission-status" role="status" hidden></p>
+          <p
+            id="submission-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></p>
           <div class="form-actions">
             <button class="submit submit-final" type="submit" disabled>
               <span class="button-label">ፎርሙን ይላኩ</span>
@@ -615,6 +652,6 @@
         <p>© 2026 የሥራና ክህሎት ሚኒስቴር • ሁሉም መረጃዎች በደህንነት ይጠበቃሉ</p>
       </section>
     </main>
-    <script src="./Javascript/script.js" defer></script>
+    <script src="./script.js" defer></script>
   </body>
 </html>

@@ -18,7 +18,14 @@ const identityInput = document.querySelector("#identity");
 const languageToggle = document.querySelector("#language-toggle");
 const validationSummary = document.querySelector("#validation-summary");
 const validationMessage = document.querySelector("#validation-message");
+const validationAlert = document.querySelector("#validation-alert");
 const validationJump = document.querySelector("#validation-jump");
+const submissionNoticePrimary = document.querySelector(
+  "#submission-notice-primary",
+);
+const submissionNoticeSecondary = document.querySelector(
+  "#submission-notice-secondary",
+);
 const photoFileSize = document.querySelector("#photo-file-size");
 const touchedFields = new Set();
 const allowedPhotoTypes = new Set([
@@ -31,8 +38,7 @@ const maxPhotoSize = 5 * 1024 * 1024;
 const publicSubmissionsEnabled = false;
 const submissionEndpoint =
   "https://nqlviedjctqgidbgehcn.supabase.co/functions/v1/submit-application";
-const supabasePublishableKey =
-  "sb_publishable_XdvYLADTdvy2iAGwvThOVw_RUh_OZSm";
+const supabasePublishableKey = "sb_publishable_XdvYLADTdvy2iAGwvThOVw_RUh_OZSm";
 let selectedPhoto = null;
 let photoObjectUrl = null;
 let validationAttempted = false;
@@ -45,6 +51,9 @@ const englishText = new Map(
   Object.entries({
     "የካናዳ የስራ ዕድል": "Canada Work Opportunity",
     "የካናዳ የሥራ ዕድል ፕሮግራም": "Canada Work Opportunity Program",
+    "የማመልከቻ ማስገባት ለጊዜው ተዘግቷል": "Public submissions are temporarily paused",
+    "/ Public submissions are temporarily paused while privacy and authorization safeguards are reviewed.":
+      "/ Public submissions are temporarily paused while privacy and authorization safeguards are reviewed.",
     "የሥራና ክህሎት ሚኒስቴር": "Ministry of Labor and Skills",
     "እንኳን በደህና መጡ": "Welcome",
     "በቅድሚያ የማክበር ሰላምታችንን እያቀረብን የካናዳ መንግስት ባወጣው የስራ ዕድል መግለጫ መሰረት ብዛት ያለው የሰው ኃይል እንደሚያስፈልግ ያሳወቁ ሲሆን፣ በዚህ መሰረት የወጣውን የስራ ዕድል ተጠቃሚ ለመሆን ከዚህ በታች ያሉትን ጥያቄዎች በትክክል ሞልተው በመላክ ዕድሎን ይሞክሩ።":
@@ -60,8 +69,7 @@ const englishText = new Map(
     "የምዝገባ ቅጽ": "Registration form",
     "የማመልከቻ ፎርም": "Application form",
     መመሪያ: "Guide",
-    "ማሳያውን ለመሙላት ፈጣን ምክሮችን ይክፈቱ።":
-      "Open quick tips for completing this demo.",
+    "ማሳያውን ለመሙላት ፈጣን ምክሮችን ይክፈቱ።": "Open quick tips for completing this demo.",
     "አጭር መመሪያ": "Quick guide",
     "ለሙሉ ስም ቢያንስ ሁለት ፊደሎችን ይጠቀሙ።":
       "Enter at least two letters for your full name.",
@@ -73,6 +81,7 @@ const englishText = new Map(
       "This is a demo only; your information is not sent or saved.",
     "ሁሉም መስኮች አስፈላጊ ናቸው፤ ፎቶ መጫን አስፈላጊ ነው። ለማሳያ ብቻ · የሚያስገቡት መረጃ አይላክም ወይም አይቀመጥም":
       "All fields, including the photo, are required. Demo only · Your information is not sent or saved.",
+    "ሁሉም መስኮች አስፈላጊ ናቸው።": "All fields are required.",
     "ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ይሸብልሉ፣ ያስተካክሉና እንደገና ይሞክሩ።":
       "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
     "ማሳያው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ያስተካክሉና እንደገና ይሞክሩ።":
@@ -156,8 +165,7 @@ const englishAttributes = new Map(
     "ቤት ቁጥርዎን ያስገቡ": "Enter your house number",
     "ፊደሎችን፣ ክፍተትን ወይም - / , . ብቻ ይጠቀሙ።":
       "Use letters, spaces, or - / , . only.",
-    "ፊደሎችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።":
-      "Use letters, spaces, or - / , .",
+    "ፊደሎችን፣ ክፍተትን ወይም - / , . ይጠቀሙ።": "Use letters, spaces, or - / , .",
     "ቁጥር ብቻ ይጠቀሙ።": "Use numbers only.",
     "የኢትዮጵያ ቁጥር ይጠቀሙ፤ ለምሳሌ +251 91 234 5678።":
       "Use an Ethiopian phone number, for example +251 91 234 5678.",
@@ -173,28 +181,28 @@ const englishAttributes = new Map(
     "የማሳያ መታወቂያ ያስገቡ": "Enter a demo ID",
     "ለምሳሌ፦ ቤት ቁጥር 12": "For example: House no. 12",
     "ለምሳሌ፦ ማሳያ-0000": "For example: DEMO-0000",
-    "ወንድ": "Male",
-    "ሴት": "Female",
+    ወንድ: "Male",
+    ሴት: "Female",
     "አዲስ አበባ": "Addis Ababa",
-    "አዳማ": "Adama",
+    አዳማ: "Adama",
     "ባህር ዳር": "Bahir Dar",
-    "ድሬዳዋ": "Dire Dawa",
-    "ጎንደር": "Gondar",
-    "ሐዋሳ": "Hawassa",
-    "ጅማ": "Jimma",
-    "መቀሌ": "Mekelle",
+    ድሬዳዋ: "Dire Dawa",
+    ጎንደር: "Gondar",
+    ሐዋሳ: "Hawassa",
+    ጅማ: "Jimma",
+    መቀሌ: "Mekelle",
     "ወላይታ ሶዶ": "Wolaita Sodo",
-    "አፋር": "Afar",
-    "አማራ": "Amhara",
+    አፋር: "Afar",
+    አማራ: "Amhara",
     "ቤንሻንጉል ጉሙዝ": "Benishangul-Gumuz",
-    "ጋምቤላ": "Gambella",
-    "ሐረሪ": "Harari",
-    "ኦሮሚያ": "Oromia",
-    "ሶማሌ": "Somali",
-    "ሲዳማ": "Sidama",
+    ጋምቤላ: "Gambella",
+    ሐረሪ: "Harari",
+    ኦሮሚያ: "Oromia",
+    ሶማሌ: "Somali",
+    ሲዳማ: "Sidama",
     "ደቡብ ኢትዮጵያ": "South Ethiopia",
     "ደቡብ ምዕራብ ኢትዮጵያ": "South West Ethiopia",
-    "ትግራይ": "Tigray",
+    ትግራይ: "Tigray",
     "ማዕከላዊ ኢትዮጵያ": "Central Ethiopia",
     "ሰሜን ሸዋ": "North Shewa",
     "ምስራቅ ሸዋ": "East Shewa",
@@ -202,11 +210,11 @@ const englishAttributes = new Map(
     "ምስራቅ ጎጃም": "East Gojjam",
     "ሰሜን ጎንደር": "North Gondar",
     "ደቡብ ወሎ": "South Wollo",
-    "ቦሌ": "Bole",
-    "ቂርቆስ": "Kirkos",
+    ቦሌ: "Bole",
+    ቂርቆስ: "Kirkos",
     "አዲስ ከተማ": "Addis Ketema",
-    "አራዳ": "Arada",
-    "ልደታ": "Lideta",
+    አራዳ: "Arada",
+    ልደታ: "Lideta",
   }),
 );
 const staticTextNodes = [];
@@ -300,12 +308,15 @@ const applyLanguage = (language) => {
   });
 
   languageToggle.textContent = language === "en" ? "አማርኛ" : "English";
+  languageToggle.lang = language === "en" ? "am" : "en";
   languageToggle.setAttribute(
     "aria-label",
-    language === "en" ? "ገጹን ወደ አማርኛ ቀይር" : "Switch page language to English",
+    language === "en" ? "Switch page language to Amharic" : "ወደ እንግሊዝኛ ቋንቋ ቀይር",
   );
   languageToggle.title =
-    language === "en" ? "ገጹን ወደ አማርኛ ቀይር" : "Switch page language to English";
+    language === "en" ? "Switch page language to Amharic" : "ወደ እንግሊዝኛ ቋንቋ ቀይር";
+  submissionNoticePrimary.lang = language === "en" ? "en" : "am";
+  submissionNoticeSecondary.hidden = language === "en";
   photoStatus.textContent = translate(photoStatusCopy.am, photoStatusCopy.en);
   if (photoStatusCopy.state) photoStatus.dataset.state = photoStatusCopy.state;
   if (!validationSummary.hidden) {
@@ -483,24 +494,29 @@ const updatePhotoValidation = () => {
 const refreshValidationSummary = () => {
   if (!validationAttempted) {
     validationSummary.hidden = true;
+    validationAlert.textContent = "";
     return;
   }
-  const hasInvalidInput = [
-    ...form.querySelectorAll("input"),
-  ].some((input) => !input.validity.valid);
+  const hasInvalidInput = [...form.querySelectorAll("input")].some(
+    (input) => !input.validity.valid,
+  );
   validationSummary.hidden = !hasInvalidInput;
   if (hasInvalidInput) {
-    validationMessage.textContent = translate(
+    const message = translate(
       "ማመልከቻው አልተጠናቀቀም፤ አንዳንድ መረጃዎች ጎድለዋል ወይም ቅርጻቸው ትክክል አይደለም። ወደ ቀይ የተጠቆሙት መስኮች ይሸብልሉ፣ ያስተካክሉና እንደገና ይሞክሩ።",
       "The form could not be completed because some information is missing or incorrectly formatted. Correct the fields marked in red and try again.",
     );
+    validationMessage.textContent = message;
+    validationAlert.textContent = message;
+  } else {
+    validationAlert.textContent = "";
   }
 };
 
 validationJump.addEventListener("click", () => {
-  const firstInvalidInput = [
-    ...form.querySelectorAll("input"),
-  ].find((input) => !input.validity.valid);
+  const firstInvalidInput = [...form.querySelectorAll("input")].find(
+    (input) => !input.validity.valid,
+  );
   if (!firstInvalidInput) return;
 
   firstInvalidInput.scrollIntoView({ block: "center", behavior: "auto" });
@@ -646,7 +662,6 @@ removePhotoButton.addEventListener("click", () => {
 
 const setSubmissionStatus = (amharic, english) => {
   submissionStatus.textContent = translate(amharic, english);
-  submissionStatus.hidden = false;
 };
 
 const loadTurnstile = () =>
@@ -662,7 +677,8 @@ const loadTurnstile = () =>
     script.async = true;
     script.defer = true;
     script.onload = resolve;
-    script.onerror = () => reject(new Error("Could not load Cloudflare Turnstile."));
+    script.onerror = () =>
+      reject(new Error("Could not load Cloudflare Turnstile."));
     document.head.append(script);
   });
 
@@ -767,7 +783,9 @@ form.addEventListener("submit", async (event) => {
     console.error("Submission failed.", error);
     setSubmissionStatus(
       "ማመልከቻው አልተቀበለም። እባክዎ በኋላ እንደገና ይሞክሩ።",
-      error instanceof Error ? error.message : "Submission failed. Try again later.",
+      error instanceof Error
+        ? error.message
+        : "Submission failed. Try again later.",
     );
   } finally {
     form.setAttribute("aria-busy", "false");
